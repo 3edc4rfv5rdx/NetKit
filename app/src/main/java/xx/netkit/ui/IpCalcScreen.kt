@@ -8,7 +8,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -119,7 +119,7 @@ fun IpCalcScreen(initial: String?, modifier: Modifier = Modifier) {
     }
 }
 
-/** "Split into /27", the − and + that change it, and how many parts that makes. */
+/** "Split into /27", the round − and + in the accent that change it, and how many parts that makes. */
 @Composable
 private fun SplitControl(subnet: Ipv4Subnet, split: Int, canLess: Boolean, canMore: Boolean, onChange: (Int) -> Unit) {
     Column(Modifier.padding(top = 8.dp)) {
@@ -129,11 +129,16 @@ private fun SplitControl(subnet: Ipv4Subnet, split: Int, canLess: Boolean, canMo
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f),
             )
-            IconButton(onClick = { onChange(split - 1) }, enabled = canLess) {
+            FilledIconButton(onClick = { onChange(split - 1) }, enabled = canLess) {
                 Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.calc_split_less))
             }
-            Text("/$split", style = MaterialTheme.typography.titleMedium, fontFamily = FontFamily.Monospace)
-            IconButton(onClick = { onChange(split + 1) }, enabled = canMore) {
+            Text(
+                "/$split",
+                style = MaterialTheme.typography.titleMedium,
+                fontFamily = FontFamily.Monospace,
+                modifier = Modifier.padding(horizontal = 8.dp),
+            )
+            FilledIconButton(onClick = { onChange(split + 1) }, enabled = canMore) {
                 Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.calc_split_more))
             }
         }
@@ -163,10 +168,9 @@ private fun SplitPartCard(index: Int, part: Ipv4Subnet, isOwn: Boolean) {
                         style = MaterialTheme.typography.titleSmall,
                     )
                 }
-                // Full width: two addresses do not fit the value side of an InfoRow.
-                Text(
-                    "${stringResource(R.string.calc_host_range)}: ${hostRange(part)}",
-                    style = MaterialTheme.typography.bodyMedium,
+                InfoRow(
+                    "${stringResource(R.string.calc_host_range)} (${groupDigits(part.hostCount)})",
+                    hostRange(part),
                 )
                 InfoRow(stringResource(R.string.calc_broadcast), part.broadcast?.let(::longToIpv4) ?: NONE)
             }

@@ -37,8 +37,9 @@ import xx.netkit.ThemeMode
 // ---------- Theme ----------
 
 // The window is a distinct tone from the containers, so dialogs and cards stand
-// out against the screen behind them. The same values as in Steps.
-val WindowLight = Color(0xFFF1F2F4)
+// out against the screen behind them. Dark as in Steps; light a shade deeper than
+// Steps' F1F2F4, so the white cards read clearly against it.
+val WindowLight = Color(0xFFE2E4E8)
 val WindowDark = Color(0xFF121212)
 private val TonalButtonDark = Color(0xFF5A5A5A)
 
@@ -99,7 +100,11 @@ fun NetKitTheme(themeMode: ThemeMode, accentIndex: Int, content: @Composable () 
 
 // ---------- Result rows ----------
 
-/** A label on the left, its value in bold on the right; the tools' result lines. */
+/**
+ * A label on the left, its value in bold on the right; the tools' result lines.
+ * The label takes only its own width, so a long value such as a host range
+ * gets the rest of the line.
+ */
 @Composable
 fun InfoRow(label: String, value: String) {
     Row {
@@ -107,14 +112,14 @@ fun InfoRow(label: String, value: String) {
             label,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(0.4f),
+            modifier = Modifier.padding(end = 12.dp),
         )
         Text(
             value,
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.End,
-            modifier = Modifier.weight(0.6f),
+            modifier = Modifier.weight(1f),
         )
     }
 }

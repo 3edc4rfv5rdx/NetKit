@@ -7,18 +7,22 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -31,6 +35,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -44,8 +49,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -97,6 +104,11 @@ fun WifiScreen(scan: WifiScanViewModel, modifier: Modifier = Modifier) {
     val connectedBand = state.aps.firstOrNull { it.connected }?.let { bandOf(it) }
     val band = WifiBand.entries.getOrNull(bandIndex) ?: connectedBand ?: WifiBand.GHZ_2_4
     val shown = remember(state.aps, band) { sortForList(state.aps.filter { bandOf(it) == band }) }
+    // Tapped cards put only their networks on the graph; "All networks" clears the pick.
+    var picked by rememberSaveable { mutableStateOf(emptySet<String>()) }
+    // The latest network picked, for the graph to bring into view.
+    var lastPicked by rememberSaveable { mutableStateOf<String?>(null) }
+    val selected = shown.filter { it.bssid in picked }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -115,10 +127,22 @@ fun WifiScreen(scan: WifiScanViewModel, modifier: Modifier = Modifier) {
                 options = WifiBand.entries.map { "${it.key} $ghz" },
                 selected = band.ordinal,
                 enabled = true,
-                onPick = { bandIndex = it },
+                onPick = {
+                    bandIndex = it
+                    picked = emptySet()
+                    lastPicked = null
+                },
             )
         }
-        item(key = "graph") { ChannelGraph(band, shown) }
+        if (picked.isNotEmpty()) {
+            item(key = "all") {
+                Button(onClick = {
+                    picked = emptySet()
+                    lastPicked = null
+                }) { Text(stringResource(R.string.wifi_all_networks), style = MaterialTheme.typography.titleMedium) }
+            }
+        }
+        item(key = "graph") { ChannelGraph(band, shown, selected, shown.firstOrNull { it.bssid == lastPicked }) }
         if (shown.isEmpty()) {
             item(key = "none") {
                 Text(
@@ -128,7 +152,16 @@ fun WifiScreen(scan: WifiScanViewModel, modifier: Modifier = Modifier) {
                 )
             }
         }
-        items(shown, key = { it.bssid }) { ApCard(it) }
+        items(shown, key = { it.bssid }) { ap ->
+            ApCard(ap, selected = ap.bssid in picked) {
+                if (ap.bssid in picked) {
+                    picked = picked - ap.bssid
+                } else {
+                    picked = picked + ap.bssid
+                    lastPicked = ap.bssid
+                }
+            }
+        }
     }
 }
 
@@ -200,73 +233,119 @@ private fun BlockerCard(blocker: WifiBlocker, onGranted: () -> Unit) {
     }
 }
 
+/** How wide one MHz is drawn in each band, so neighbouring channels stand apart; the graph scrolls sideways. */
+private fun dpPerMhz(band: WifiBand): Float = when (band) {
+    WifiBand.GHZ_2_4 -> 8f
+    WifiBand.GHZ_5 -> 2f
+    WifiBand.GHZ_6 -> 1.2f
+}
+
+private val AXIS_WIDTH = 40.dp
+private val TICK_ROOM = 22.dp
+
 /**
  * Every network of the band as a hill over the channels it covers, as high as
- * its signal: overlapping hills are networks that share air.
+ * its signal: overlapping hills are networks that share air. With networks
+ * [selected], only they are drawn, and the graph scrolls to [focus]. The level
+ * axis stays put while the channels scroll.
  */
 @Composable
-private fun ChannelGraph(band: WifiBand, aps: List<WifiAp>) {
+private fun ChannelGraph(band: WifiBand, aps: List<WifiAp>, selected: List<WifiAp>, focus: WifiAp?) {
     val measurer = rememberTextMeasurer()
     val ink = MaterialTheme.colorScheme.onSurface
-    val labelStyle = TextStyle(fontSize = 12.sp, color = ink)
-    val nameStyle = TextStyle(fontSize = 13.sp)
+    val labelStyle = TextStyle(fontSize = 13.sp, color = ink)
+    val nameStyle = TextStyle(fontSize = 14.sp)
     val hidden = stringResource(R.string.wifi_hidden)
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
-        Canvas(Modifier.fillMaxWidth().height(GRAPH_HEIGHT).padding(8.dp)) {
-            val left = 36.dp.toPx()
-            val bottom = size.height - 20.dp.toPx()
-            val top = 4.dp.toPx()
-            val width = size.width - left
-            fun x(mhz: Float) = left + (mhz - band.fromMhz) / (band.toMhz - band.fromMhz) * width
-            fun y(dbm: Int) = bottom - (dbm.coerceIn(GRAPH_MIN_DBM, GRAPH_MAX_DBM) - GRAPH_MIN_DBM).toFloat() /
-                (GRAPH_MAX_DBM - GRAPH_MIN_DBM) * (bottom - top)
+    val scroll = rememberScrollState()
+    val density = LocalDensity.current
+    val graphWidth = ((band.toMhz - band.fromMhz) * dpPerMhz(band)).dp
+    fun xDp(mhz: Float) = ((mhz - band.fromMhz) * dpPerMhz(band)).dp
 
-            // Level lines every 20 dB, labelled at the left.
-            for (dbm in GRAPH_MIN_DBM..GRAPH_MAX_DBM step 20) {
-                val ly = y(dbm)
-                drawLine(ink.copy(alpha = 0.2f), Offset(left, ly), Offset(size.width, ly), 1.dp.toPx())
-                val label = measurer.measure(dbm.toString(), labelStyle)
-                drawText(label, topLeft = Offset(0f, ly - label.size.height / 2f))
-            }
-            for (channel in channelTicks(band)) {
-                val label = measurer.measure(channel.toString(), labelStyle)
-                val cx = x(channelFrequency(band, channel).toFloat())
-                drawText(label, topLeft = Offset(cx - label.size.width / 2f, bottom + 2.dp.toPx()))
-            }
-            // Weakest first, so the strong ones are drawn over them.
-            for (ap in aps.sortedBy { it.levelDbm }) {
-                val color = apColor(ap)
-                val half = ap.widthMhz / 2f
-                val x0 = x(ap.centerMhz - half)
-                val x1 = x(ap.centerMhz + half)
-                val peak = y(ap.levelDbm)
-                val slope = (x1 - x0) * 0.15f
-                val hill = Path().apply {
-                    moveTo(x0, bottom)
-                    cubicTo(x0 + slope / 2, bottom, x0 + slope / 2, peak, x0 + slope, peak)
-                    lineTo(x1 - slope, peak)
-                    cubicTo(x1 - slope / 2, peak, x1 - slope / 2, bottom, x1, bottom)
+    // A new band starts at its left edge; a picked network is brought to the middle.
+    LaunchedEffect(band) { scroll.scrollTo(0) }
+    LaunchedEffect(focus?.bssid, band) {
+        val ap = focus ?: return@LaunchedEffect
+        val center = with(density) { xDp(ap.centerMhz.toFloat()).toPx() }
+        scroll.animateScrollTo((center - scroll.viewportSize / 2f).toInt().coerceIn(0, scroll.maxValue))
+    }
+
+    fun levelY(dbm: Int, bottom: Float, top: Float) =
+        bottom - (dbm.coerceIn(GRAPH_MIN_DBM, GRAPH_MAX_DBM) - GRAPH_MIN_DBM).toFloat() /
+            (GRAPH_MAX_DBM - GRAPH_MIN_DBM) * (bottom - top)
+
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+        Row(Modifier.fillMaxWidth().height(GRAPH_HEIGHT).padding(vertical = 8.dp)) {
+            Canvas(Modifier.width(AXIS_WIDTH).fillMaxHeight()) {
+                val bottom = size.height - TICK_ROOM.toPx()
+                val top = 4.dp.toPx()
+                for (dbm in GRAPH_MIN_DBM..GRAPH_MAX_DBM step 20) {
+                    val label = measurer.measure(dbm.toString(), labelStyle)
+                    val ly = levelY(dbm, bottom, top)
+                    drawText(label, topLeft = Offset(size.width - label.size.width - 4.dp.toPx(), ly - label.size.height / 2f))
                 }
-                drawPath(hill, color.copy(alpha = 0.18f))
-                drawPath(hill, color, style = Stroke(width = (if (ap.connected) 4 else 2).dp.toPx()))
-                val name = measurer.measure(
-                    ap.ssid ?: hidden,
-                    nameStyle.copy(color = color),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    constraints = Constraints(maxWidth = (x1 - x0).toInt().coerceAtLeast(1) + 60.dp.roundToPx()),
-                )
-                val nx = ((x0 + x1) / 2 - name.size.width / 2f).coerceIn(left, size.width - name.size.width)
-                drawText(name, topLeft = Offset(nx, (peak - name.size.height).coerceAtLeast(0f)))
+            }
+            Box(Modifier.weight(1f).fillMaxHeight().horizontalScroll(scroll)) {
+                Canvas(Modifier.width(graphWidth).fillMaxHeight()) {
+                    val bottom = size.height - TICK_ROOM.toPx()
+                    val top = 4.dp.toPx()
+                    fun x(mhz: Float) = xDp(mhz).toPx()
+                    for (dbm in GRAPH_MIN_DBM..GRAPH_MAX_DBM step 20) {
+                        val ly = levelY(dbm, bottom, top)
+                        drawLine(ink.copy(alpha = 0.2f), Offset(0f, ly), Offset(size.width, ly), 1.dp.toPx())
+                    }
+                    for (channel in channelTicks(band)) {
+                        val cx = x(channelFrequency(band, channel).toFloat())
+                        drawLine(ink.copy(alpha = 0.12f), Offset(cx, top), Offset(cx, bottom), 1.dp.toPx())
+                        val label = measurer.measure(channel.toString(), labelStyle)
+                        drawText(label, topLeft = Offset(cx - label.size.width / 2f, bottom + 2.dp.toPx()))
+                    }
+                    val picking = selected.isNotEmpty()
+                    // Weakest first, so the strong ones are drawn over them.
+                    val drawn = (if (picking) selected else aps).sortedBy { it.levelDbm }
+                    for (ap in drawn) {
+                        val color = apColor(ap)
+                        val half = ap.widthMhz / 2f
+                        val x0 = x(ap.centerMhz - half)
+                        val x1 = x(ap.centerMhz + half)
+                        val peak = levelY(ap.levelDbm, bottom, top)
+                        val slope = (x1 - x0) * 0.15f
+                        val hill = Path().apply {
+                            moveTo(x0, bottom)
+                            cubicTo(x0 + slope / 2, bottom, x0 + slope / 2, peak, x0 + slope, peak)
+                            lineTo(x1 - slope, peak)
+                            cubicTo(x1 - slope / 2, peak, x1 - slope / 2, bottom, x1, bottom)
+                        }
+                        drawPath(hill, color.copy(alpha = if (picking) 0.3f else 0.18f))
+                        drawPath(hill, color, style = Stroke(width = (if (ap.connected || picking) 4 else 2).dp.toPx()))
+                        val name = measurer.measure(
+                            ap.ssid ?: hidden,
+                            nameStyle.copy(color = color),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            constraints = Constraints(maxWidth = (x1 - x0).toInt().coerceAtLeast(1) + 40.dp.roundToPx()),
+                        )
+                        val nx = ((x0 + x1) / 2 - name.size.width / 2f)
+                            .coerceIn(0f, (size.width - name.size.width).coerceAtLeast(0f))
+                        drawText(name, topLeft = Offset(nx, (peak - name.size.height).coerceAtLeast(0f)))
+                    }
+                }
             }
         }
     }
 }
 
-/** One network: its colour from the graph, name, level, then channel, width, protection, standard and MAC. */
+/**
+ * One network: its colour from the graph, name, level, then channel, width,
+ * protection, standard and MAC. The picked one is filled with its graph colour.
+ */
 @Composable
-private fun ApCard(ap: WifiAp) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+private fun ApCard(ap: WifiAp, selected: Boolean, onClick: () -> Unit) {
+    val container = if (selected) {
+        apColor(ap).copy(alpha = 0.3f).compositeOver(MaterialTheme.colorScheme.surfaceContainer)
+    } else {
+        MaterialTheme.colorScheme.surfaceContainer
+    }
+    Card(onClick = onClick, colors = CardDefaults.cardColors(containerColor = container)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(14.dp).background(apColor(ap), CircleShape))

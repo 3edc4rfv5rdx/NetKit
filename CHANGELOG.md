@@ -3,6 +3,7 @@
 > N=new feature, E=error fix, F=fine-tune, R=refactor, I=infrastructure
 
 ## Unreleased
+- F: Wi‑Fi analyzer: tapped networks alone on the graph, an All networks button, channels drawn wide with sideways scroll.
 - N: Wi‑Fi analyzer: networks by band on a channel graph and in a list with signal, channel, width, security and standard.
 - I: CLAUDE.md gathers the project map and the rules from the other projects; AGENTS.md gains the criticism and README-with-the-feature rules.
 - F: No grey text: secondary lines, labels and hints are black or white.

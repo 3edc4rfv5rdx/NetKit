@@ -88,11 +88,11 @@ fun sortForList(aps: List<WifiAp>): List<WifiAp> =
     aps.sortedWith(compareByDescending<WifiAp> { it.levelDbm }.thenByDescending { it.connected })
         .distinctBy { it.bssid }
 
-/** The channels worth a label under the graph of [band]. */
+/** The channels labelled under the graph of [band]: every 20 MHz channel, every other one in 6 GHz. */
 fun channelTicks(band: WifiBand): List<Int> = when (band) {
     WifiBand.GHZ_2_4 -> (1..13).toList()
-    WifiBand.GHZ_5 -> listOf(36, 52, 64, 100, 116, 132, 149, 165)
-    WifiBand.GHZ_6 -> listOf(1, 33, 65, 97, 129, 161, 193, 225)
+    WifiBand.GHZ_5 -> (36..64 step 4) + (100..144 step 4) + (149..177 step 4)
+    WifiBand.GHZ_6 -> (1..233 step 8).toList()
 }
 
 /** The frequency of [channel] in [band]: the inverse of [wifiChannel]. */

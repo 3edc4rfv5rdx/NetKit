@@ -107,4 +107,25 @@ class LanTest {
         assertEquals("DESKTOP-1", netbiosName(reply))
         assertNull(netbiosName(reply, reply.size - 10))
     }
+
+    @Test
+    fun kinds() {
+        fun kind(mdns: String? = null, netbios: String? = null, dns: String? = null, ports: List<Int> = emptyList(), ttl: Int? = 64) =
+            deviceKind(LanNameSet(mdns, netbios, dns), ports, ttl, isGateway = false, isSelf = false)
+        assertEquals(DeviceKind.ANDROID, deviceKind(LanNameSet(), emptyList(), null, isGateway = true, isSelf = true))
+        assertEquals(DeviceKind.ROUTER, deviceKind(LanNameSet(), emptyList(), 64, isGateway = true, isSelf = false))
+        assertEquals(DeviceKind.APPLE_MOBILE, kind(mdns = "Ivans-iPhone.local"))
+        assertEquals(DeviceKind.APPLE_MOBILE, kind(ports = listOf(62078)))
+        assertEquals(DeviceKind.MAC, kind(mdns = "Ivans-MacBook-Pro.local"))
+        assertEquals(DeviceKind.PRINTER, kind(dns = "HP-LaserJet-M15.home"))
+        assertEquals(DeviceKind.TV, kind(mdns = "Living-Room-TV.local"))
+        assertEquals(DeviceKind.ANDROID, kind(dns = "Galaxy-S23.lan"))
+        assertEquals(DeviceKind.WINDOWS, kind(netbios = "DESKTOP-1", ttl = 128))
+        assertEquals(DeviceKind.LINUX, kind(netbios = "NAS"))
+        assertEquals(DeviceKind.LINUX, kind(ports = listOf(22)))
+        assertEquals(DeviceKind.ROUTER, kind(ttl = 255))
+        assertEquals(DeviceKind.UNKNOWN, kind())
+        // A word merely containing a short keyword does not count: "machine" is not a Mac, "tvorog" not a TV.
+        assertEquals(DeviceKind.UNKNOWN, kind(dns = "machine.tvorog.lan"))
+    }
 }

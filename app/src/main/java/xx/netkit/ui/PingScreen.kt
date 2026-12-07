@@ -120,7 +120,6 @@ private fun StatsCard(stats: PingStats, probes: List<Probe>) {
                         stringResource(R.string.ping_loss),
                         stats.lossPercent?.let { "${formatOneDecimal(it)} %" } ?: "—",
                     )
-                    InfoRow(stringResource(R.string.ping_jitter), rtt(stats.jitterMs))
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     InfoRow(stringResource(R.string.ping_min), rtt(stats.minMs))
@@ -128,6 +127,8 @@ private fun StatsCard(stats: PingStats, probes: List<Probe>) {
                     InfoRow(stringResource(R.string.ping_max), rtt(stats.maxMs))
                 }
             }
+            // Full width: its long name beside a number squeezed it into three lines in a half column.
+            InfoRow(stringResource(R.string.ping_jitter), rtt(stats.jitterMs))
             RttChart(probes.takeLast(CHART_BARS))
         }
     }

@@ -27,6 +27,9 @@ data class LanDevice(
     val value: Long,
     /** The ping round trip, or the TCP connect time when ping got no answer; null for the phone itself. */
     val rttMs: Double?,
+    /** The TTL of the ping reply: 64 for Linux, Android and Apple, 128 for Windows, 255 for network gear. */
+    val ttl: Int? = null,
+    val kind: DeviceKind = DeviceKind.UNKNOWN,
     /** Distinct names from mDNS, NetBIOS and reverse DNS, in that order. */
     val names: List<String> = emptyList(),
     /** Ports from [LAN_PORTS] that accepted a connection. */
@@ -34,6 +37,43 @@ data class LanDevice(
     val isGateway: Boolean = false,
     val isSelf: Boolean = false,
 )
+
+/** What a device most likely is, for its icon. A guess from names, ports and the reply's TTL. */
+enum class DeviceKind { ROUTER, ANDROID, APPLE_MOBILE, MAC, WINDOWS, LINUX, PRINTER, TV, UNKNOWN }
+
+/** The names a device gave, by where they came from. */
+data class LanNameSet(val mdns: String? = null, val netbios: String? = null, val dns: String? = null)
+
+private val PRINTER_WORDS = listOf("printer", "laserjet", "officejet", "deskjet", "epson", "brother", "canon", "kyocera")
+private val TV_WORDS = listOf("tv", "chromecast", "roku", "bravia", "firetv", "shield", "appletv")
+private val ANDROID_WORDS = listOf("android", "galaxy", "pixel", "redmi", "xiaomi", "huawei", "oneplus", "poco", "honor")
+private val MAC_WORDS = listOf("mac", "macbook", "imac", "macmini", "mbp", "mba")
+
+/**
+ * The device's kind: its own names first (people and vendors name things for
+ * what they are), then the port only iPhones and iPads listen on, then the
+ * reply's TTL, which each system starts from its own number.
+ */
+fun deviceKind(names: LanNameSet, openPorts: List<Int>, ttl: Int?, isGateway: Boolean, isSelf: Boolean): DeviceKind {
+    if (isSelf) return DeviceKind.ANDROID
+    if (isGateway) return DeviceKind.ROUTER
+    val words = listOfNotNull(names.mdns, names.netbios, names.dns)
+        .flatMap { it.lowercase().split(Regex("[^a-z0-9]+")) }
+        .filter { it.isNotEmpty() }
+    fun named(list: List<String>) = words.any { word -> list.any { word == it || (it.length > 3 && word.contains(it)) } }
+    return when {
+        words.any { it.startsWith("iphone") || it.startsWith("ipad") } || 62078 in openPorts -> DeviceKind.APPLE_MOBILE
+        named(PRINTER_WORDS) -> DeviceKind.PRINTER
+        named(TV_WORDS) -> DeviceKind.TV
+        named(MAC_WORDS) -> DeviceKind.MAC
+        named(ANDROID_WORDS) -> DeviceKind.ANDROID
+        ttl != null && ttl in 65..128 -> DeviceKind.WINDOWS
+        ttl != null && ttl > 128 -> DeviceKind.ROUTER
+        // TTL 64 with a NetBIOS name or SSH: Samba or a server, so Linux.
+        names.netbios != null || 22 in openPorts -> DeviceKind.LINUX
+        else -> DeviceKind.UNKNOWN
+    }
+}
 
 /** The names worth showing: blanks dropped, ".local" cut, each once whatever its letter case. */
 fun lanNames(mdns: String?, netbios: String?, dns: String?): List<String> =

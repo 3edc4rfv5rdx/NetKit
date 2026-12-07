@@ -3,6 +3,11 @@
 > N=new feature, E=error fix, F=fine-tune, R=refactor, I=infrastructure
 
 ## Unreleased
+- F: Ping: jitter on its own full-width line instead of wrapping into three.
+- F: LAN scanner: back from a tool returns to the same place in the list.
+- F: LAN scanner: the device menu is tinted with the accent.
+- F: LAN scanner: each device shows an icon for what it likely is (Windows, Linux, Mac, iPhone, Android, printer, TV, router).
+- F: LAN scanner: percent scanned beside the progress bar.
 - N: LAN scanner: devices on the subnet by ping and TCP, named by mDNS, NetBIOS and reverse DNS; a tap opens ping, traceroute or MTR on one.
 - F: Wi‑Fi analyzer: a dashed line marks the middle of each network's channel on the graph.
 - F: Wi‑Fi analyzer: two fingers stretch the channel graph sideways, remembered per band.

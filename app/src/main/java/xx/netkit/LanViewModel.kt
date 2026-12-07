@@ -3,7 +3,6 @@ package xx.netkit
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -14,7 +13,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
-import kotlinx.coroutines.withContext
 import java.net.InetAddress
 
 /** Why there is nothing to scan. */
@@ -47,6 +45,10 @@ class LanViewModel(app: Application) : AndroidViewModel(app) {
 
     private var job: Job? = null
 
+    /** Where the list was scrolled when the screen was left, to come back to the same place. */
+    var listIndex = 0
+    var listOffset = 0
+
     fun start() {
         stop()
         val info = readConnection(getApplication())
@@ -69,6 +71,7 @@ class LanViewModel(app: Application) : AndroidViewModel(app) {
             value = own,
             rttMs = null,
             names = listOfNotNull(info.deviceName),
+            kind = DeviceKind.ANDROID,
             isGateway = own == gateway,
             isSelf = true,
         )
@@ -110,9 +113,14 @@ class LanViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 // Names come after the device is on the list: they take up to a second more.
                 if (found != null) {
-                    val names = lanNamesOf(withContext(Dispatchers.IO) { InetAddress.getByName(found.address) })
-                    if (names.isNotEmpty()) {
-                        _state.update { state -> state.copy(devices = withDevice(state.devices, found.copy(names = names))) }
+                    // A literal: no lookup, no blocking.
+                    val names = lanNamesOf(InetAddress.getByName(found.address))
+                    val named = found.copy(
+                        names = lanNames(names.mdns, names.netbios, names.dns),
+                        kind = deviceKind(names, found.openPorts, found.ttl, found.isGateway, isSelf = false),
+                    )
+                    if (named != found) {
+                        _state.update { state -> state.copy(devices = withDevice(state.devices, named)) }
                     }
                 }
             }
@@ -126,7 +134,8 @@ class LanViewModel(app: Application) : AndroidViewModel(app) {
         val address = InetAddress.getByName(text)
         val ping = async { pingOnce(address) }
         val tcp = async { tcpProbeAll(address) }
-        val rtt = ping.await()
+        val reply = ping.await()
+        val rtt = reply?.rttMs
         val ports = tcp.await()
         val heard = ports.map { it.second }.filter { it != TcpAnswer.Silent }
         if (rtt == null && heard.isEmpty()) return@coroutineScope null
@@ -137,11 +146,14 @@ class LanViewModel(app: Application) : AndroidViewModel(app) {
                 TcpAnswer.Silent -> Double.MAX_VALUE
             }
         }
+        val open = ports.filter { it.second is TcpAnswer.Open }.map { it.first }.sorted()
         LanDevice(
             address = text,
             value = value,
             rttMs = rtt ?: connectMs,
-            openPorts = ports.filter { it.second is TcpAnswer.Open }.map { it.first }.sorted(),
+            ttl = reply?.ttl,
+            kind = deviceKind(LanNameSet(), open, reply?.ttl, value == gateway, isSelf = false),
+            openPorts = open,
             isGateway = value == gateway,
         )
     }

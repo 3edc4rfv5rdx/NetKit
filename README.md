@@ -49,7 +49,8 @@ Work in progress: the home screen, ping, traceroute, MTR, the Wi‑Fi analyzer, 
   wider than /22 is cut to the /24 around the phone). Each address gets a
   ping and TCP connects to ports 80, 443, 22, 445, 8080 and 62078 at once, so
   a device that ignores ping is still found; names come from mDNS, NetBIOS and
-  reverse DNS. The phone and the gateway are marked. A tap on a device opens
+  reverse DNS. The phone and the gateway are marked, and each device has an icon
+  for what it likely is, guessed from its names, ports and ping TTL. A tap on a device opens
   ping, traceroute or MTR on it. No MAC addresses: Android keeps the ARP table
   from apps.
 - **IP calculator**: an address with a prefix or a mask, worked out as you

@@ -8,12 +8,25 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DesktopWindows
+import androidx.compose.material.icons.filled.Devices
+import androidx.compose.material.icons.filled.LaptopMac
+import androidx.compose.material.icons.filled.PhoneAndroid
+import androidx.compose.material.icons.filled.PhoneIphone
+import androidx.compose.material.icons.filled.Print
+import androidx.compose.material.icons.filled.Router
+import androidx.compose.material.icons.filled.Terminal
+import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,9 +39,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import xx.netkit.DeviceKind
 import xx.netkit.LanBlocker
 import xx.netkit.LanDevice
 import xx.netkit.LanViewModel
@@ -42,11 +58,20 @@ private val HANDOFF_TOOLS = listOf(Screen.PING, Screen.TRACEROUTE, Screen.MTR)
 @Composable
 fun LanScreen(lan: LanViewModel, onOpenTool: (Screen, String) -> Unit, modifier: Modifier = Modifier) {
     val state by lan.state.collectAsState()
+    // Back from a tool opened on a device: the list where it was left.
+    val listState = rememberLazyListState(lan.listIndex, lan.listOffset)
     // Leaving the screen ends the sweep; what it found stays for the way back.
-    DisposableEffect(lan) { onDispose { lan.stop() } }
+    DisposableEffect(lan) {
+        onDispose {
+            lan.stop()
+            lan.listIndex = listState.firstVisibleItemIndex
+            lan.listOffset = listState.firstVisibleItemScrollOffset
+        }
+    }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
+        state = listState,
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -74,10 +99,15 @@ fun LanScreen(lan: LanViewModel, onOpenTool: (Screen, String) -> Unit, modifier:
         }
         if (state.running && state.total > 0) {
             item(key = "progress") {
-                LinearProgressIndicator(
-                    progress = { state.done.toFloat() / state.total },
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                val fraction = state.done.toFloat() / state.total
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    LinearProgressIndicator(progress = { fraction }, modifier = Modifier.weight(1f))
+                    Text(
+                        "${(fraction * 100).toInt()} %",
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(start = 12.dp),
+                    )
+                }
             }
         }
         items(state.devices, key = { it.value }) { device ->
@@ -97,6 +127,12 @@ private fun DeviceCard(device: LanDevice, onOpenTool: (Screen, String) -> Unit) 
         ) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        deviceIcon(device.kind),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(end = 12.dp).size(32.dp),
+                    )
                     Text(
                         device.address,
                         style = MaterialTheme.typography.titleMedium,
@@ -123,7 +159,13 @@ private fun DeviceCard(device: LanDevice, onOpenTool: (Screen, String) -> Unit) 
                 }
             }
         }
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+        // Tinted with the accent, so the menu stands out from the white cards under it.
+        DropdownMenu(
+            expanded = menu,
+            onDismissRequest = { menu = false },
+            containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
+                .compositeOver(MaterialTheme.colorScheme.surface),
+        ) {
             HANDOFF_TOOLS.forEach { tool ->
                 DropdownMenuItem(
                     text = { Text(stringResource(tool.titleRes), style = MaterialTheme.typography.bodyLarge) },
@@ -135,4 +177,16 @@ private fun DeviceCard(device: LanDevice, onOpenTool: (Screen, String) -> Unit) 
             }
         }
     }
+}
+
+private fun deviceIcon(kind: DeviceKind): ImageVector = when (kind) {
+    DeviceKind.ROUTER -> Icons.Filled.Router
+    DeviceKind.ANDROID -> Icons.Filled.PhoneAndroid
+    DeviceKind.APPLE_MOBILE -> Icons.Filled.PhoneIphone
+    DeviceKind.MAC -> Icons.Filled.LaptopMac
+    DeviceKind.WINDOWS -> Icons.Filled.DesktopWindows
+    DeviceKind.LINUX -> Icons.Filled.Terminal
+    DeviceKind.PRINTER -> Icons.Filled.Print
+    DeviceKind.TV -> Icons.Filled.Tv
+    DeviceKind.UNKNOWN -> Icons.Filled.Devices
 }

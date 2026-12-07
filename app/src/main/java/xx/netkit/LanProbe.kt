@@ -51,10 +51,10 @@ suspend fun tcpProbe(address: InetAddress, port: Int): TcpAnswer = withContext(c
     }
 }
 
-/** One ping: its round trip, or null with no reply. */
-suspend fun pingOnce(address: InetAddress): Double? =
+/** One ping: its reply, or null with none. */
+suspend fun pingOnce(address: InetAddress): PingLine.Reply? =
     runPingToEnd(pingCommand(address, listOf("-c", "1", "-W", "1")))
-        .firstNotNullOfOrNull { (parsePingLine(it) as? PingLine.Reply)?.rttMs }
+        .firstNotNullOfOrNull { parsePingLine(it) as? PingLine.Reply }
 
 /** Sends [query] to [address]:[port] and returns the first reply, or null when none comes in time. */
 private suspend fun udpAsk(address: InetAddress, port: Int, query: ByteArray): Pair<ByteArray, Int>? =
@@ -91,12 +91,12 @@ suspend fun netbiosNameOf(address: InetAddress): String? {
 }
 
 /** All three names at once; reverse DNS goes to the network's DNS server, which often knows DHCP names. */
-suspend fun lanNamesOf(address: InetAddress): List<String> = coroutineScope {
+suspend fun lanNamesOf(address: InetAddress): LanNameSet = coroutineScope {
     val text = address.hostAddress.orEmpty()
     val mdns = async { mdnsName(address) }
     val netbios = async { netbiosNameOf(address) }
     val dns = async(connectDispatcher) { reverseName(text) }
-    lanNames(mdns.await(), netbios.await(), dns.await())
+    LanNameSet(mdns.await(), netbios.await(), dns.await())
 }
 
 /** Every port of [LAN_PORTS] at once. */

@@ -108,6 +108,12 @@ untouched lines. Something worth doing that was not asked for is proposed in one
 sentence and waits for a yes. When the approach itself looks wrong, say so
 before writing the code, not after.
 
+**Criticism.** Substance over compliments, and criticism unsoftened. When an
+idea has a weak spot, say it plainly with the reason — "this will not work,
+because …" — and challenge the user's proposals when there is a concrete
+reason to. Do not invent objections to look critical: a sound idea gets one
+line saying so, and the work moves on.
+
 **Committing.** Only on an explicit request — "запиши", "коммит", "commit".
 A description of the workflow ("по-фично, с коммитом") is not a standing
 permission: wait for the word each time. Then:
@@ -117,6 +123,9 @@ permission: wait for the word each time. Then:
   `Unreleased`, newest on top, prefixed with the letter that fits. `N:` only
   when the app can do something it could not before: that letter moves the
   version line at the next release build.
+- `README.md` describes what the app does now, so a commit that changes what
+  the app does or how it is used carries the README edit with it, in the same
+  commit — not a catch-up commit later.
 - Exactly the intended changes: no chmod, no side tweaks. A file mode the user
   changed is intentional — commit it as it is.
 - Version files are the user's: never edit `build_number.txt` by hand, but stage

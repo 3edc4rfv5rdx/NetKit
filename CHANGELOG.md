@@ -3,6 +3,10 @@
 > N=new feature, E=error fix, F=fine-tune, R=refactor, I=infrastructure
 
 ## Unreleased
+- F: No grey text: secondary lines, labels and hints are black or white.
+- N: A tick for reverse-DNS names in ping, traceroute and MTR, shared by the three; ping shows the target's name beside its address.
+- N: MTR: every hop on the path pinged once a second, with loss and last, average, best and worst round trip.
+- R: Ping, traceroute and MTR read ping through one cancellable stream, and traceroute and MTR find the path with one shared routine.
 - N: Connection block: public IP in large type; Wi‑Fi signal, speed, frequency and channel, standard, BSSID and name (with location access), DHCP server and lease, device name.
 - N: Traceroute: every hop with its address, name, round trip and loss, probed several at a time.
 - F: An X at the end of the host and calculator fields empties them.

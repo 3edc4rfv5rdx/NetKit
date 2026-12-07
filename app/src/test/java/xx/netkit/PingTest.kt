@@ -124,6 +124,16 @@ class PingTest {
     }
 
     @Test
+    fun lastIsTheNewestReplyBySeq() {
+        val tally = PingTally()
+        tally.add(PingLine.Reply(2, 64, 20.0))
+        tally.add(PingLine.Reply(1, 64, 10.0))
+        tally.add(PingLine.NoAnswer(3))
+        // Seq 1 arrived last, but seq 2 is the newest probe that was answered.
+        assertEquals(20.0, tally.stats().lastMs!!, 1e-9)
+    }
+
+    @Test
     fun oneReplyHasNoJitter() {
         val tally = PingTally()
         tally.add(PingLine.Reply(1, 64, 10.0))

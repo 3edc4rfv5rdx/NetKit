@@ -17,6 +17,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Checkbox
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -175,8 +180,35 @@ fun HostRow(
 
 /** Under the host field: the address a name resolved to, or why nothing came of it. */
 @Composable
-fun hostNote(failure: PingFailure?, failureText: String?, address: String?): String? = when (failure) {
-    PingFailure.UNKNOWN_HOST -> stringResource(R.string.unknown_host)
-    PingFailure.FAILED -> listOfNotNull(stringResource(R.string.probe_failed), failureText).joinToString(": ")
-    null -> address
+fun hostNote(failure: PingFailure?, failureText: String?, address: String?, hostname: String? = null): String? =
+    when (failure) {
+        PingFailure.UNKNOWN_HOST -> stringResource(R.string.unknown_host)
+        PingFailure.FAILED -> listOfNotNull(stringResource(R.string.probe_failed), failureText).joinToString(": ")
+        null -> listOfNotNull(address, hostname).joinToString(" · ").ifEmpty { null }
+    }
+
+/**
+ * The tick for reverse-DNS names, one setting shared by ping, traceroute and
+ * MTR. Locked while a run is going: a run keeps the choice it started with.
+ */
+@Composable
+fun ResolveNamesRow(enabled: Boolean) {
+    val context = LocalContext.current
+    val resolve by AppSettings.resolveNames.collectAsState()
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .toggleable(value = resolve, enabled = enabled, role = Role.Checkbox) {
+                AppSettings.setResolveNames(context, it)
+            },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        // The row takes the tap; the box only shows the state.
+        Checkbox(checked = resolve, onCheckedChange = null, enabled = enabled)
+        Text(
+            stringResource(R.string.resolve_names),
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.padding(start = 12.dp),
+        )
+    }
 }

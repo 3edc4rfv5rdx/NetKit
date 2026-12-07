@@ -80,10 +80,11 @@ fun PingScreen(ping: PingViewModel, modifier: Modifier = Modifier) {
                 running = state.running,
                 onStart = start,
                 onStop = ping::stop,
-                note = hostNote(state.failure, state.failureText, state.address),
+                note = hostNote(state.failure, state.failureText, state.address, state.hostname),
                 isError = state.failure != null,
             )
         }
+        item(key = "names") { ResolveNamesRow(enabled = !state.running) }
         item(key = "options") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OptionRow(
@@ -195,7 +196,7 @@ private fun ProbeRow(probe: Probe) {
             probe.seq.toString(),
             style = MaterialTheme.typography.bodyLarge,
             fontFamily = FontFamily.Monospace,
-            color = scheme.onSurfaceVariant,
+            color = scheme.onSurface,
             modifier = Modifier.weight(0.15f),
         )
         when (probe.state) {
@@ -203,7 +204,7 @@ private fun ProbeRow(probe: Probe) {
                 Text(
                     probe.ttl?.let { "TTL $it" }.orEmpty(),
                     style = MaterialTheme.typography.bodyLarge,
-                    color = scheme.onSurfaceVariant,
+                    color = scheme.onSurface,
                     modifier = Modifier.weight(0.35f),
                 )
                 Text(

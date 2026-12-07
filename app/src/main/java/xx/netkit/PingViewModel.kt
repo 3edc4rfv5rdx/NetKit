@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
@@ -20,6 +21,8 @@ data class PingState(
     val running: Boolean = false,
     /** The resolved address being pinged; null before resolving. */
     val address: String? = null,
+    /** The address's reverse-DNS name, when names are looked up and it has one. */
+    val hostname: String? = null,
     val probes: List<Probe> = emptyList(),
     val stats: PingStats? = null,
     val failure: PingFailure? = null,
@@ -30,127 +33,101 @@ data class PingState(
 /**
  * One ping run at a time. Lives with the activity, so a run survives the
  * screen being recreated; the screen stops it when it is left.
+ *
+ * Every write to the state happens on the main thread, inside the run's own
+ * job: a stopped run is cancelled and cannot write again.
  */
 class PingViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _state = MutableStateFlow(PingState())
     val state: StateFlow<PingState> = _state.asStateFlow()
 
-    /**
-     * One run's own handle. A stopped run may still be unwinding on the IO
-     * thread when the next one starts; everything it does afterwards checks
-     * [stopped] on its own handle, so it never writes into the new run's state.
-     */
-    private class Run {
-        @Volatile var stopped = false
-        @Volatile var process: Process? = null
-    }
-
-    private var current: Run? = null
     private var job: Job? = null
 
     /** [count] null pings until stopped. */
     fun start(host: String, count: Int?, intervalSeconds: Double) {
         stop()
         val target = host.trim()
-        val run = Run()
-        current = run
         _state.value = PingState(running = true)
         job = viewModelScope.launch {
             try {
-                val address = withContext(Dispatchers.IO) { resolveHost(target) }
-                if (run.stopped) return@launch
-                if (address == null) {
-                    _state.value = PingState(failure = PingFailure.UNKNOWN_HOST)
-                    return@launch
-                }
-                _state.update { it.copy(address = address.hostAddress?.substringBefore('%')) }
-                // Only a host that resolved goes into the history: a typo is not worth offering again.
-                AppSettings.rememberHost(getApplication(), target)
-                val options = buildList {
-                    // -O: a probe with no reply by the time the next one goes is reported, so losses show as they happen.
-                    add("-O")
-                    add("-i"); add(pingSeconds(intervalSeconds))
-                    add("-W"); add(REPLY_WAIT_SECONDS.toString())
-                    if (count != null) { add("-c"); add(count.toString()) }
-                }
-                withContext(Dispatchers.IO) { run(run, pingCommand(address, options)) }
+                ping(target, count, intervalSeconds)
             } finally {
-                // A stopped run was already marked so by stop(), and a newer one may be running by now.
-                if (!run.stopped) _state.update { it.copy(running = false) }
+                _state.update { it.copy(running = false) }
             }
         }
     }
 
     fun stop() {
-        val run = current ?: return
-        run.stopped = true
-        run.process?.destroy()
         job?.cancel()
         job = null
-        current = null
-        _state.update { it.copy(running = false) }
     }
 
-    /** Reads ping line by line until it exits or is stopped. Blocking. */
-    private fun run(run: Run, command: List<String>) {
-        val tally = PingTally()
-        var transmitted: Int? = null
-        // What ping said that is neither a probe, the header nor the summary: its reason for giving up.
-        var lastWords: String? = null
-        val process = try {
-            startPingProcess(command)
-        } catch (e: IOException) {
-            fail(run, e.message)
+    private suspend fun ping(target: String, count: Int?, intervalSeconds: Double) {
+        val address = withContext(Dispatchers.IO) { resolveHost(target) }
+        if (address == null) {
+            _state.value = PingState(failure = PingFailure.UNKNOWN_HOST)
             return
         }
-        run.process = process
-        // Stopped between the start and the line above: nobody else will destroy it.
-        if (run.stopped) process.destroy()
-        try {
-            process.inputStream.bufferedReader().useLines { lines ->
-                for (line in lines) {
-                    if (run.stopped) break
+        // Only a host that resolved goes into the history: a typo is not worth offering again.
+        AppSettings.rememberHost(getApplication(), target)
+        val numeric = address.hostAddress?.substringBefore('%')
+        _state.update { it.copy(address = numeric) }
+        // The name is looked up beside the pinging, so a slow reverse lookup does not hold up the
+        // first probe; the run ends when both are done.
+        coroutineScope {
+            if (numeric != null && AppSettings.resolveNames.value) {
+                launch {
+                    val name = withContext(Dispatchers.IO) { reverseName(numeric) }
+                    _state.update { it.copy(hostname = name) }
+                }
+            }
+            val options = buildList {
+                // -O: a probe with no reply by the time the next one goes is reported, so losses show as they happen.
+                add("-O")
+                add("-i"); add(pingSeconds(intervalSeconds))
+                add("-W"); add(REPLY_WAIT_SECONDS.toString())
+                if (count != null) { add("-c"); add(count.toString()) }
+            }
+            val tally = PingTally()
+            var transmitted: Int? = null
+            // What ping said that is neither a probe, the header nor the summary: its reason for giving up.
+            var lastWords: String? = null
+            try {
+                pingLines(pingCommand(address, options)).collect { line ->
                     val parsed = parsePingLine(line)
                     if (parsed != null) {
-                        if (tally.add(parsed)) publish(run, tally)
-                        continue
+                        if (tally.add(parsed)) publish(tally)
+                        return@collect
                     }
-                    val count = parseTransmitted(line)
+                    val sent = parseTransmitted(line)
                     val text = line.trim()
                     when {
-                        count != null -> transmitted = count
+                        sent != null -> transmitted = sent
                         transmitted != null -> Unit // the rest of the summary
                         text.isEmpty() || text.startsWith("PING ") || text.startsWith("---") -> Unit
                         else -> lastWords = text
                     }
                 }
+            } catch (e: IOException) {
+                fail(e.message)
+                return@coroutineScope
             }
-        } catch (_: IOException) {
-            // The stream closes under the reader when the run is stopped.
-        } finally {
-            process.destroy()
-            run.process = null
+            // Ping exited on its own (a stop cancels before this): what it sent and never heard back from is lost.
+            transmitted?.let {
+                tally.finish(it)
+                publish(tally)
+            }
+            if (tally.probes().isEmpty() && lastWords != null) fail(lastWords)
         }
-        if (run.stopped) return
-        // Ping exited on its own: what it sent and never heard back from is lost.
-        transmitted?.let {
-            tally.finish(it)
-            publish(run, tally)
-        }
-        if (tally.probes().isEmpty() && lastWords != null) fail(run, lastWords)
     }
 
-    // Written from the IO thread while stop() writes from the main one: update()
-    // retries on a clash, and the check inside it sees a stop that came first.
-    private fun publish(run: Run, tally: PingTally) {
-        val probes = tally.probes()
-        val stats = tally.stats()
-        _state.update { if (run.stopped) it else it.copy(probes = probes, stats = stats) }
+    private fun publish(tally: PingTally) {
+        _state.update { it.copy(probes = tally.probes(), stats = tally.stats()) }
     }
 
-    private fun fail(run: Run, text: String?) {
-        _state.update { if (run.stopped) it else it.copy(failure = PingFailure.FAILED, failureText = text) }
+    private fun fail(text: String?) {
+        _state.update { it.copy(failure = PingFailure.FAILED, failureText = text) }
     }
 
     override fun onCleared() {

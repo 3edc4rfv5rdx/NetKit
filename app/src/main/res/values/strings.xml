@@ -105,4 +105,6 @@
     <string name="show_wifi_name">Show network name</string>
     <string name="wifi_name_needs_location">Turn on location to see the network name</string>
     <string name="row_bssid" translatable="false">BSSID</string>
+    <string name="mtr_last">Last</string>
+    <string name="resolve_names">Names by reverse DNS</string>
 </resources>

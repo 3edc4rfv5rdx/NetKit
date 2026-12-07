@@ -63,7 +63,10 @@ fun TracerouteScreen(trace: TracerouteViewModel, modifier: Modifier = Modifier) 
                 isError = state.failure != null,
             )
         }
-        items(hops, key = { it.ttl }) { HopCard(it) }
+        item(key = "names") { ResolveNamesRow(enabled = !state.running) }
+        items(hops, key = { it.ttl }) { hop ->
+            HopCard(hop, trailing = { hop.stats?.let { HopTiming(it) } })
+        }
         if (state.reached == false && hops.isNotEmpty()) {
             item(key = "not_reached") {
                 Text(
@@ -77,50 +80,57 @@ fun TracerouteScreen(trace: TracerouteViewModel, modifier: Modifier = Modifier) 
     }
 }
 
-/** The hop's number, who answered (and their name), and the round trip to them. */
+/**
+ * The hop's number and who answered, with their name; [trailing] at the right
+ * and [below] under it, for what each tool measures.
+ */
 @Composable
-fun HopCard(hop: Hop) {
+fun HopCard(
+    hop: Hop,
+    trailing: @Composable () -> Unit = {},
+    below: @Composable () -> Unit = {},
+) {
     val scheme = MaterialTheme.colorScheme
     Card(colors = CardDefaults.cardColors(containerColor = scheme.surfaceContainer)) {
-        Row(
-            Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                hop.ttl.toString(),
-                style = MaterialTheme.typography.titleMedium,
-                fontFamily = FontFamily.Monospace,
-                color = scheme.onSurfaceVariant,
-                modifier = Modifier.width(36.dp),
-            )
-            SelectionContainer(Modifier.weight(1f)) {
-                Column {
-                    when (hop.status) {
-                        HopStatus.PROBING -> CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                        HopStatus.SILENT -> Text(
-                            stringResource(R.string.ping_no_answer),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = scheme.onSurfaceVariant,
-                        )
-                        else -> {
-                            Text(
-                                hop.address.orEmpty(),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                // The destination stands out as where the path ends.
-                                color = if (hop.status == HopStatus.TARGET) scheme.primary else scheme.onSurface,
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    hop.ttl.toString(),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontFamily = FontFamily.Monospace,
+                    color = scheme.onSurface,
+                    modifier = Modifier.width(36.dp),
+                )
+                SelectionContainer(Modifier.weight(1f)) {
+                    Column {
+                        when (hop.status) {
+                            HopStatus.PROBING -> CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                            HopStatus.SILENT -> Text(
+                                stringResource(R.string.ping_no_answer),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = scheme.onSurface,
                             )
-                            hop.hostname?.let {
-                                Text(it, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
-                            }
-                            hop.message?.let {
-                                Text(it, style = MaterialTheme.typography.bodyMedium, color = scheme.error)
+                            else -> {
+                                Text(
+                                    hop.address.orEmpty(),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    // The destination stands out as where the path ends.
+                                    color = if (hop.status == HopStatus.TARGET) scheme.primary else scheme.onSurface,
+                                )
+                                hop.hostname?.let {
+                                    Text(it, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurface)
+                                }
+                                hop.message?.let {
+                                    Text(it, style = MaterialTheme.typography.bodyMedium, color = scheme.error)
+                                }
                             }
                         }
                     }
                 }
+                trailing()
             }
-            hop.stats?.let { HopTiming(it) }
+            below()
         }
     }
 }

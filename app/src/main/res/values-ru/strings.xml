@@ -97,4 +97,6 @@
     <string name="unit_minute">мин</string>
     <string name="show_wifi_name">Показать имя сети</string>
     <string name="wifi_name_needs_location">Включите геолокацию чтобы увидеть имя сети</string>
+    <string name="mtr_last">Посл</string>
+    <string name="resolve_names">Имена узлов через обратный DNS</string>
 </resources>

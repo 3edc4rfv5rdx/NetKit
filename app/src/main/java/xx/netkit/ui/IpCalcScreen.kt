@@ -161,7 +161,7 @@ private fun SplitPartCard(index: Int, part: Ipv4Subnet, isOwn: Boolean) {
                     Text(
                         groupDigits(index + 1L),
                         style = MaterialTheme.typography.bodyLarge,
-                        color = scheme.onSurfaceVariant,
+                        color = scheme.onSurface,
                         modifier = Modifier.padding(end = 12.dp),
                     )
                     Text(
@@ -207,7 +207,7 @@ private fun SubnetCard(subnet: Ipv4Subnet) {
                 Text(
                     stringResource(R.string.calc_binary),
                     style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(top = 8.dp),
                 )
                 val networkColor = MaterialTheme.colorScheme.primary

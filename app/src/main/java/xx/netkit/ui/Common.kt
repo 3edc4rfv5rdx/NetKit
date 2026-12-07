@@ -129,9 +129,13 @@ private val AppTypography = Typography().let { t ->
 @Composable
 fun NetKitTheme(themeMode: ThemeMode, accentIndex: Int, content: @Composable () -> Unit) {
     val dark = isDarkTheme(themeMode, isSystemInDarkTheme())
-    val scheme = (if (dark) DarkColors else LightColors).copy(
+    val base = if (dark) DarkColors else LightColors
+    val scheme = base.copy(
         primary = accentAt(accentIndex),
         onPrimary = Color.White,
+        // No grey text anywhere: what Material draws in the muted tone — labels,
+        // field hints, secondary lines — is black or white like the rest.
+        onSurfaceVariant = base.onSurface,
     )
     MaterialTheme(colorScheme = scheme, typography = AppTypography, content = content)
 }
@@ -167,7 +171,7 @@ fun accentSegmentedColors(): SegmentedButtonColors {
         disabledActiveContentColor = scheme.onPrimary,
         disabledActiveBorderColor = scheme.primary.copy(alpha = 0.55f),
         disabledInactiveContainerColor = scheme.surfaceContainer,
-        disabledInactiveContentColor = scheme.onSurface.copy(alpha = 0.38f),
+        disabledInactiveContentColor = scheme.onSurface,
         disabledInactiveBorderColor = scheme.outline.copy(alpha = 0.38f),
     )
 }
@@ -185,7 +189,7 @@ fun InfoRow(label: String, value: String) {
         Text(
             label,
             style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(end = 12.dp),
         )
         Text(

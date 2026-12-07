@@ -6,7 +6,7 @@
 ![Kotlin](https://img.shields.io/badge/Kotlin-Compose-7F52FF?logo=kotlin&logoColor=white)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
-Work in progress: the home screen, ping, traceroute and the IP calculator work, the other tools are not built yet.
+Work in progress: the home screen, ping, traceroute, MTR and the IP calculator work, the other tools are not built yet.
 
 ## Home screen
 
@@ -30,6 +30,12 @@ Work in progress: the home screen, ping, traceroute and the IP calculator work, 
   straight at it; a hop that stays silent shows as no answer, the destination
   in the accent colour. Several hops are probed at once, so a silent router
   costs one second, not one per hop. Built on the phone's `ping` with a TTL.
+- **MTR**: the path found as traceroute finds it, then every hop on it pinged
+  once a second until stopped: loss (red when there is any) and the last,
+  average, best and worst round trip, hop by hop. A hop silent on the way stays
+  silent.
+- **Names**: a tick under the host field turns reverse-DNS names on or off
+  for ping, traceroute and MTR at once; off, they stay numeric.
 - **IP calculator**: an address with a prefix or a mask, worked out as you
   type: network, mask, wildcard, broadcast, first and last host, host and
   address counts, class, the kind of range (private, carrier NAT, loopback …),

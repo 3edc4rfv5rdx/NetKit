@@ -56,6 +56,8 @@ data class PingStats(
     val maxMs: Double?,
     /** Mean difference between consecutive round trips, in seq order (RFC 3550's idea, unsmoothed). */
     val jitterMs: Double?,
+    /** The newest reply's round trip. */
+    val lastMs: Double? = null,
 ) {
     val lossPercent: Double? get() = if (sent == 0) null else (sent - received) * 100.0 / sent
 }
@@ -113,6 +115,7 @@ class PingTally {
             avgMs = rtts.takeIf { it.isNotEmpty() }?.average(),
             maxMs = rtts.maxOrNull(),
             jitterMs = jitter,
+            lastMs = rtts.lastOrNull(),
         )
     }
 }

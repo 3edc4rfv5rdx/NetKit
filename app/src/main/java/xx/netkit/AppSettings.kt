@@ -30,6 +30,7 @@ object AppSettings {
     private const val KEY_ACCENT = "accent_index"
     private const val KEY_LANGUAGE = "language"
     private const val KEY_HOST_HISTORY = "host_history"
+    private const val KEY_RESOLVE_NAMES = "resolve_names"
 
     /** What a host field opens with before anything has been typed into one. */
     const val DEFAULT_HOST = "8.8.8.8"
@@ -51,6 +52,13 @@ object AppSettings {
     private val _hostHistory = MutableStateFlow<List<String>>(emptyList())
     val hostHistory: StateFlow<List<String>> = _hostHistory.asStateFlow()
 
+    /**
+     * Whether ping, traceroute and MTR look up the reverse-DNS name of every
+     * address they show. Off, they stay numeric and send no DNS queries of their own.
+     */
+    private val _resolveNames = MutableStateFlow(true)
+    val resolveNames: StateFlow<Boolean> = _resolveNames.asStateFlow()
+
     fun load(context: Context) {
         val prefs = prefs(context)
         _themeMode.value = enumOr(prefs.getString(KEY_THEME, null), ThemeMode.SYSTEM)
@@ -59,6 +67,12 @@ object AppSettings {
             ?.split('\n')
             ?.filter { it.isNotBlank() }
             .orEmpty()
+        _resolveNames.value = prefs.getBoolean(KEY_RESOLVE_NAMES, true)
+    }
+
+    fun setResolveNames(context: Context, resolve: Boolean) {
+        _resolveNames.value = resolve
+        prefs(context).edit { putBoolean(KEY_RESOLVE_NAMES, resolve) }
     }
 
     /** [host] to the front of the history; an earlier copy, in any letter case, goes. */

@@ -9,7 +9,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -70,58 +69,34 @@ class TracerouteViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         AppSettings.rememberHost(getApplication(), target)
+        // Read once: a run keeps the choice it started with.
+        val resolveNames = AppSettings.resolveNames.value
         _state.update {
             it.copy(
                 address = address.hostAddress?.substringBefore('%'),
                 hops = (1..MAX_HOPS).map { ttl -> Hop(ttl) },
             )
         }
-        // Past the first TTL that ends the path, the probes are wasted: they are cancelled.
-        var endTtl = MAX_HOPS
-        val permits = Semaphore(PARALLEL_PROBES)
-        val probes = HashMap<Int, Job>()
-        coroutineScope {
-            val scope = this
-            for (ttl in 1..MAX_HOPS) {
-                probes[ttl] = scope.launch {
-                    val answer = permits.withPermit {
-                        if (ttl > endTtl) return@launch
-                        val options = listOf("-c", "1", "-t", ttl.toString(), "-W", HOP_WAIT_SECONDS.toString())
-                        try {
-                            hopAnswer(runPingToEnd(pingCommand(address, options)))
-                        } catch (e: IOException) {
-                            fail(e.message)
-                            return@launch
-                        }
-                    }
-                    val hopAddress = when (answer) {
-                        is HopAnswer.Router -> answer.address
-                        is HopAnswer.Unreachable -> answer.address
-                        HopAnswer.Target -> address.hostAddress?.substringBefore('%')
-                        HopAnswer.Silent -> null
-                    }
-                    updateHop(ttl) {
-                        it.copy(
-                            status = when (answer) {
-                                is HopAnswer.Router -> HopStatus.ROUTER
-                                is HopAnswer.Unreachable -> HopStatus.UNREACHABLE
-                                HopAnswer.Target -> HopStatus.TARGET
-                                HopAnswer.Silent -> HopStatus.SILENT
-                            },
-                            address = hopAddress,
-                            message = (answer as? HopAnswer.Unreachable)?.message,
-                        )
-                    }
-                    if ((answer == HopAnswer.Target || answer is HopAnswer.Unreachable) && ttl < endTtl) {
-                        endTtl = ttl
-                        probes.filterKeys { it > ttl }.values.forEach(Job::cancel)
-                    }
-                    if (hopAddress != null) {
-                        scope.launch { nameHop(ttl, hopAddress) }
-                        permits.withPermit { measureHop(ttl, hopAddress) }
-                    }
+        // Measuring has a limit of its own, so a slow hop does not hold up the probing.
+        val measurePermits = Semaphore(PARALLEL_PROBES)
+        try {
+            probeHops(address, MAX_HOPS, PARALLEL_PROBES, HOP_WAIT_SECONDS) { ttl, answer ->
+                val found = hopAddress(answer, address)
+                updateHop(ttl) {
+                    it.copy(
+                        status = hopStatus(answer),
+                        address = found,
+                        message = (answer as? HopAnswer.Unreachable)?.message,
+                    )
+                }
+                if (found != null) {
+                    if (resolveNames) launch { nameHop(ttl, found) }
+                    launch { measurePermits.withPermit { measureHop(ttl, found) } }
                 }
             }
+        } catch (e: IOException) {
+            fail(e.message)
+            return
         }
         _state.update { s ->
             val hops = visibleHops(s.hops)
@@ -145,11 +120,8 @@ class TracerouteViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private suspend fun nameHop(ttl: Int, hopAddress: String) {
-        val name = withContext(Dispatchers.IO) {
-            // An address literal is not looked up; canonicalHostName asks reverse DNS.
-            runCatching { InetAddress.getByName(hopAddress).canonicalHostName }.getOrNull()
-        }
-        if (name != null && name != hopAddress) updateHop(ttl) { it.copy(hostname = name) }
+        val name = withContext(Dispatchers.IO) { reverseName(hopAddress) }
+        if (name != null) updateHop(ttl) { it.copy(hostname = name) }
     }
 
     private fun updateHop(ttl: Int, change: (Hop) -> Hop) {

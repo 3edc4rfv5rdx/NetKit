@@ -121,7 +121,7 @@ private fun ConnectionCard(state: ConnectionState, onRefresh: () -> Unit, onAskW
                     Text(
                         stringResource(R.string.row_public_ip),
                         style = MaterialTheme.typography.bodyLarge,
-                        color = scheme.onSurfaceVariant,
+                        color = scheme.onSurface,
                     )
                     BasicText(
                         publicIpText(state),
@@ -202,7 +202,7 @@ private fun WifiNameNote(onAskWifiName: () -> Unit) {
         Text(
             stringResource(R.string.wifi_name_needs_location),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaterialTheme.colorScheme.onSurface,
         )
     }
 }

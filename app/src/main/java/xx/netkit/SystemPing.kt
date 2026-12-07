@@ -1,5 +1,9 @@
 package xx.netkit
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.net.Inet6Address
 import java.net.InetAddress
@@ -45,3 +49,24 @@ fun pingSeconds(seconds: Double): String = String.format(Locale.ROOT, "%.1f", se
 @Throws(IOException::class)
 fun startPingProcess(command: List<String>): Process =
     ProcessBuilder(command).redirectErrorStream(true).start()
+
+/**
+ * Runs ping to the end and returns everything it printed. Cancelling the caller
+ * kills the process at once, rather than waiting out ping's own timeouts.
+ */
+suspend fun runPingToEnd(command: List<String>): List<String> = coroutineScope {
+    val process = withContext(Dispatchers.IO) { startPingProcess(command) }
+    val output = async(Dispatchers.IO) {
+        try {
+            process.inputStream.bufferedReader().readLines()
+        } catch (_: IOException) {
+            emptyList()
+        }
+    }
+    try {
+        output.await()
+    } finally {
+        // Normally a no-op; on cancellation it closes the stream the reader is blocked on.
+        process.destroy()
+    }
+}

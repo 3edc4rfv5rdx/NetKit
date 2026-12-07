@@ -10,6 +10,12 @@
     <!-- The home screen reads the active network: its addresses, gateway and DNS. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
+    <!-- The Wi-Fi link in detail: its name and router (these two only with
+         location granted, Android's rule), and the DHCP lease. -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"

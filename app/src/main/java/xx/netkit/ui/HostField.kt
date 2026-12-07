@@ -18,13 +18,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.Icon
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import xx.netkit.AppSettings
+import xx.netkit.PingFailure
 import xx.netkit.R
 import xx.netkit.hostSuggestions
 
@@ -116,4 +124,59 @@ fun HostField(
             }
         }
     }
+}
+
+/** A host field opens on the last host used, or a well-known one the first time. */
+fun initialHost(): String = AppSettings.hostHistory.value.firstOrNull() ?: AppSettings.DEFAULT_HOST
+
+/**
+ * The top of every probing tool: the host field and the round Start/Stop in
+ * the accent beside it, as tall as the field so it reads as the screen's main button.
+ */
+@Composable
+fun HostRow(
+    host: String,
+    onHostChange: (String) -> Unit,
+    running: Boolean,
+    onStart: () -> Unit,
+    onStop: () -> Unit,
+    note: String?,
+    isError: Boolean,
+) {
+    val focus = LocalFocusManager.current
+    val start = {
+        focus.clearFocus()
+        onStart()
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        HostField(
+            value = host,
+            onValueChange = onHostChange,
+            onGo = start,
+            modifier = Modifier.weight(1f),
+            enabled = !running,
+            isError = isError,
+            supportingText = note,
+        )
+        FilledIconButton(
+            onClick = { if (running) onStop() else start() },
+            enabled = running || host.isNotBlank(),
+            modifier = Modifier.padding(start = 8.dp).size(56.dp),
+        ) {
+            val iconModifier = Modifier.size(32.dp)
+            if (running) {
+                Icon(Icons.Filled.Stop, stringResource(R.string.stop), iconModifier)
+            } else {
+                Icon(Icons.Filled.PlayArrow, stringResource(R.string.start), iconModifier)
+            }
+        }
+    }
+}
+
+/** Under the host field: the address a name resolved to, or why nothing came of it. */
+@Composable
+fun hostNote(failure: PingFailure?, failureText: String?, address: String?): String? = when (failure) {
+    PingFailure.UNKNOWN_HOST -> stringResource(R.string.unknown_host)
+    PingFailure.FAILED -> listOfNotNull(stringResource(R.string.probe_failed), failureText).joinToString(": ")
+    null -> address
 }

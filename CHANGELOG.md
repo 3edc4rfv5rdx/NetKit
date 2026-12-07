@@ -3,6 +3,8 @@
 > N=new feature, E=error fix, F=fine-tune, R=refactor, I=infrastructure
 
 ## Unreleased
+- N: Connection block: public IP in large type; Wi‑Fi signal, speed, frequency and channel, standard, BSSID and name (with location access), DHCP server and lease, device name.
+- N: Traceroute: every hop with its address, name, round trip and loss, probed several at a time.
 - F: An X at the end of the host and calculator fields empties them.
 - F: All text a step larger; the tool tiles are two to a row, each name on one line under its icon.
 - F: The public IP is the first line of the connection block.

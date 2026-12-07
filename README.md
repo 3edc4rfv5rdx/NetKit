@@ -6,14 +6,17 @@
 ![Kotlin](https://img.shields.io/badge/Kotlin-Compose-7F52FF?logo=kotlin&logoColor=white)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
-Work in progress: the home screen, ping and the IP calculator work, the other tools are not built yet.
+Work in progress: the home screen, ping, traceroute and the IP calculator work, the other tools are not built yet.
 
 ## Home screen
 
-- **Connection**: the kind of network and, on Wi‑Fi, the band, signal and link
-  speed; local IPv4 with its mask, global IPv6, gateway, DNS servers, Private
-  DNS when in use, and the public IP. Read again whenever the network changes
-  and on the refresh button. A long press selects an address to copy.
+- **Connection**: the public IP in large type on top; on Wi‑Fi the signal (dBm
+  and %), link speed, frequency and channel, standard (Wi‑Fi 4/5/6/6E/7), and
+  the router's BSSID; local IPv4 with its mask, global IPv6, gateway, DNS
+  servers, Private DNS when in use, the DHCP server and lease, and the phone's
+  name. Read again whenever the network changes and on the refresh button. A
+  long press selects an address to copy. The Wi‑Fi name and BSSID need the
+  location permission (Android's rule); a button asks for it.
 - **Tools**: Ping, Traceroute, MTR, Wi‑Fi analyzer, LAN scanner, port scanner,
   DNS lookup and IP calculator, as tiles two to a row under the connection.
 - **Ping**: a host by name or address, until stopped or 3, 10 or 60 times, every
@@ -22,6 +25,11 @@ Work in progress: the home screen, ping and the IP calculator work, the other to
   and time, newest on top. Runs the phone's own `ping`; leaving the screen stops
   it. The last 10 hosts that resolved drop down under the field, narrowed to
   those matching what is typed.
+- **Traceroute**: the path to a host, hop by hop, up to 30. Each router's
+  address, its reverse-DNS name, and its round trip and loss from three pings
+  straight at it; a hop that stays silent shows as no answer, the destination
+  in the accent colour. Several hops are probed at once, so a silent router
+  costs one second, not one per hop. Built on the phone's `ping` with a TTL.
 - **IP calculator**: an address with a prefix or a mask, worked out as you
   type: network, mask, wildcard, broadcast, first and last host, host and
   address counts, class, the kind of range (private, carrier NAT, loopback …),
@@ -36,7 +44,8 @@ Work in progress: the home screen, ping and the IP calculator work, the other to
 
 The public IP is asked of [ipify](https://www.ipify.org/) each time the app comes
 to the front and whenever the network changes; nothing but the request itself is
-sent. The check for a newer version goes to the home server in the local network
+sent. Location access, if granted, is used only to read the Wi‑Fi name; no
+position is read. The check for a newer version goes to the home server in the local network
 and can be turned off. The app's data is left out of cloud backups and device
 transfers.
 

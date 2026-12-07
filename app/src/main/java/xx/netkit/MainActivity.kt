@@ -52,6 +52,7 @@ import xx.netkit.ui.ComingSoonScreen
 import xx.netkit.ui.HomeScreen
 import xx.netkit.ui.IpCalcScreen
 import xx.netkit.ui.PingScreen
+import xx.netkit.ui.TracerouteScreen
 import xx.netkit.ui.NetKitTheme
 import xx.netkit.ui.SettingsScreen
 import xx.netkit.ui.WindowDark
@@ -168,6 +169,7 @@ private fun MainScreen(connection: ConnectionViewModel, onAbout: () -> Unit, onC
                 Screen.SETTINGS -> SettingsScreen()
                 Screen.IP_CALC -> IpCalcScreen(initial = ownSubnet(connection))
                 Screen.PING -> PingScreen(viewModel())
+                Screen.TRACEROUTE -> TracerouteScreen(viewModel())
                 else -> ComingSoonScreen()
             }
         }

@@ -33,7 +33,6 @@
     <string name="net_vpn" translatable="false">VPN</string>
     <string name="net_other">Other</string>
     <string name="row_network">Network</string>
-    <string name="row_wifi" translatable="false">Wi‑Fi</string>
     <string name="row_local_ip">Local IP</string>
     <string name="row_mask">Mask</string>
     <string name="row_ipv6" translatable="false">IPv6</string>
@@ -41,7 +40,6 @@
     <string name="row_dns" translatable="false">DNS</string>
     <string name="row_private_dns">Private DNS</string>
     <string name="row_public_ip">Public IP</string>
-    <string name="unit_ghz">GHz</string>
     <string name="unit_dbm">dBm</string>
     <string name="unit_mbps">Mbps</string>
     <string name="calc_input">Address and prefix</string>
@@ -74,8 +72,8 @@
     <string name="calc_subnets">Subnets</string>
     <string name="calc_host_range">Hosts</string>
     <string name="host">Host</string>
-    <string name="ping_start">Start</string>
-    <string name="ping_stop">Stop</string>
+    <string name="start">Start</string>
+    <string name="stop">Stop</string>
     <string name="ping_count">Count</string>
     <string name="ping_interval">Interval</string>
     <string name="ping_sent">Sent</string>
@@ -86,9 +84,25 @@
     <string name="ping_avg">Avg</string>
     <string name="ping_max">Max</string>
     <string name="ping_no_answer">No answer</string>
-    <string name="ping_unknown_host">Unknown host</string>
-    <string name="ping_failed">Ping failed</string>
+    <string name="unknown_host">Unknown host</string>
+    <string name="probe_failed">Failed</string>
     <string name="unit_ms">ms</string>
     <string name="unit_s">s</string>
     <string name="clear">Clear</string>
+    <string name="trace_not_reached">Host not reached</string>
+    <string name="row_signal">Signal</string>
+    <string name="row_link_speed">Speed</string>
+    <string name="row_frequency">Frequency</string>
+    <string name="channel">channel</string>
+    <string name="row_standard">Standard</string>
+    <string name="row_dhcp_server">DHCP server</string>
+    <string name="row_lease">Lease</string>
+    <string name="row_device_name">Device name</string>
+    <string name="unit_mhz">MHz</string>
+    <string name="unit_day">d</string>
+    <string name="unit_hour">h</string>
+    <string name="unit_minute">min</string>
+    <string name="show_wifi_name">Show network name</string>
+    <string name="wifi_name_needs_location">Turn on location to see the network name</string>
+    <string name="row_bssid" translatable="false">BSSID</string>
 </resources>

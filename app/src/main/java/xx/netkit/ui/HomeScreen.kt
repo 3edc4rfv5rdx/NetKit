@@ -1,5 +1,21 @@
 package xx.netkit.ui
 
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import xx.netkit.DurationUnits
+import xx.netkit.formatDuration
+import xx.netkit.hasWifiNameAccess
+import xx.netkit.signalPercent
+import xx.netkit.wifiChannel
+import xx.netkit.wifiStandardLabel
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -46,7 +62,6 @@ import xx.netkit.Screen
 import xx.netkit.Transport
 import xx.netkit.WifiLink
 import xx.netkit.prefixToMask
-import xx.netkit.wifiBand
 
 /**
  * Tiles per row: two, so each name fits on one line under its icon in large
@@ -54,6 +69,12 @@ import xx.netkit.wifiBand
  */
 private const val TILE_COLUMNS = 2
 private val TILE_HEIGHT = 76.dp
+
+/** Coarse is asked with fine so the system dialog offers the choice; only fine reveals the name. */
+private val WIFI_NAME_PERMISSIONS = arrayOf(
+    Manifest.permission.ACCESS_FINE_LOCATION,
+    Manifest.permission.ACCESS_COARSE_LOCATION,
+)
 
 /** The current connection on top, the tools as tiles under it. */
 @Composable
@@ -65,14 +86,23 @@ fun HomeScreen(connection: ConnectionViewModel, onOpen: (Screen) -> Unit, modifi
         modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        ConnectionCard(state, onRefresh = connection::refresh)
+        // Either answer re-reads the network: granted, the name shows; refused, the button stays.
+        val askWifiName = rememberLauncherForActivityResult(
+            ActivityResultContracts.RequestMultiplePermissions(),
+        ) { connection.refresh() }
+        ConnectionCard(
+            state,
+            onRefresh = connection::refresh,
+            onAskWifiName = { askWifiName.launch(WIFI_NAME_PERMISSIONS) },
+        )
         ToolTiles(onOpen)
     }
 }
 
 @Composable
-private fun ConnectionCard(state: ConnectionState, onRefresh: () -> Unit) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+private fun ConnectionCard(state: ConnectionState, onRefresh: () -> Unit, onAskWifiName: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    Card(colors = CardDefaults.cardColors(containerColor = scheme.surfaceContainer)) {
         Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, bottom = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -87,18 +117,37 @@ private fun ConnectionCard(state: ConnectionState, onRefresh: () -> Unit) {
             // Addresses are there to be copied: a long press selects any of them.
             SelectionContainer(Modifier.padding(end = 12.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    // The public address first: it is what is looked for most often.
-                    InfoRow(stringResource(R.string.row_public_ip), publicIpText(state))
-                    state.info?.let { ConnectionRows(it) }
+                    // The public address first and large: it is what is looked for most often.
+                    Text(
+                        stringResource(R.string.row_public_ip),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = scheme.onSurfaceVariant,
+                    )
+                    BasicText(
+                        publicIpText(state),
+                        style = MaterialTheme.typography.displayMedium.copy(
+                            color = scheme.primary,
+                            fontWeight = FontWeight.SemiBold,
+                        ),
+                        maxLines = 1,
+                        // Three times the rows' size where it fits; an IPv4 address of 15
+                        // characters steps down to the width of the phone.
+                        autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = PUBLIC_IP_MAX_SIZE),
+                        modifier = Modifier.padding(bottom = 8.dp),
+                    )
+                    state.info?.let { ConnectionRows(it, onAskWifiName) }
                 }
             }
         }
     }
 }
 
+/** About three times a result row's text. */
+private val PUBLIC_IP_MAX_SIZE = 54.sp
+
 @Composable
-private fun ConnectionRows(info: ConnectionInfo) {
-    info.wifi?.let { InfoRow(stringResource(R.string.row_wifi), wifiText(it)) }
+private fun ConnectionRows(info: ConnectionInfo, onAskWifiName: () -> Unit) {
+    info.wifi?.let { WifiRows(it, onAskWifiName) }
     // One interface can hold several addresses; each gets its own row.
     info.ipv4.forEach { (address, prefix) ->
         InfoRow(stringResource(R.string.row_local_ip), "$address/$prefix")
@@ -108,7 +157,63 @@ private fun ConnectionRows(info: ConnectionInfo) {
     info.gateway?.let { InfoRow(stringResource(R.string.row_gateway), it) }
     if (info.dns.isNotEmpty()) InfoRow(stringResource(R.string.row_dns), info.dns.joinToString("\n"))
     info.privateDns?.let { InfoRow(stringResource(R.string.row_private_dns), it) }
+    info.wifi?.dhcpServer?.let { InfoRow(stringResource(R.string.row_dhcp_server), it) }
+    info.wifi?.leaseSeconds?.let { InfoRow(stringResource(R.string.row_lease), formatDuration(it, durationUnits())) }
+    info.deviceName?.let { InfoRow(stringResource(R.string.row_device_name), it) }
 }
+
+/** The Wi-Fi link: signal, speed, frequency and channel, standard, the router's MAC. */
+@Composable
+private fun WifiRows(wifi: WifiLink, onAskWifiName: () -> Unit) {
+    if (wifi.ssid == null) WifiNameNote(onAskWifiName)
+    // Android reports −127 when it has no reading.
+    if (wifi.rssiDbm in -126..-1) {
+        InfoRow(
+            stringResource(R.string.row_signal),
+            "\u2212${-wifi.rssiDbm} ${stringResource(R.string.unit_dbm)} · ${signalPercent(wifi.rssiDbm)} %",
+        )
+    }
+    if (wifi.linkSpeedMbps > 0) {
+        InfoRow(stringResource(R.string.row_link_speed), "${wifi.linkSpeedMbps} ${stringResource(R.string.unit_mbps)}")
+    }
+    if (wifi.frequencyMhz > 0) {
+        val parts = buildList {
+            add("${wifi.frequencyMhz} ${stringResource(R.string.unit_mhz)}")
+            wifiChannel(wifi.frequencyMhz)?.let { add("${stringResource(R.string.channel)} $it") }
+        }
+        InfoRow(stringResource(R.string.row_frequency), parts.joinToString(" · "))
+    }
+    wifiStandardLabel(wifi.standard, wifi.frequencyMhz)?.let { InfoRow(stringResource(R.string.row_standard), it) }
+    wifi.bssid?.let { InfoRow(stringResource(R.string.row_bssid), it) }
+}
+
+/**
+ * Why the network has no name on screen, and the way to give it one: the
+ * location permission, or location itself when that is off.
+ */
+@Composable
+private fun WifiNameNote(onAskWifiName: () -> Unit) {
+    val context = LocalContext.current
+    if (!hasWifiNameAccess(context)) {
+        TextButton(onClick = onAskWifiName, contentPadding = PaddingValues(0.dp)) {
+            Text(stringResource(R.string.show_wifi_name), style = MaterialTheme.typography.bodyLarge)
+        }
+    } else {
+        Text(
+            stringResource(R.string.wifi_name_needs_location),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun durationUnits() = DurationUnits(
+    day = stringResource(R.string.unit_day),
+    hour = stringResource(R.string.unit_hour),
+    minute = stringResource(R.string.unit_minute),
+    second = stringResource(R.string.unit_s),
+)
 
 /** The card's heading: the kind of network, with the Wi-Fi name when the system gives it. */
 @Composable
@@ -124,17 +229,6 @@ private fun transportLabel(info: ConnectionInfo?): String {
     }
     val ssid = info.wifi?.ssid
     return if (ssid != null) "$kind · $ssid" else kind
-}
-
-/** "5 GHz · −55 dBm · 866 Mbps"; a part the system did not report is left out. */
-@Composable
-private fun wifiText(wifi: WifiLink): String {
-    val parts = mutableListOf<String>()
-    wifiBand(wifi.frequencyMhz)?.let { parts += "$it ${stringResource(R.string.unit_ghz)}" }
-    // Android reports −127 when it has no reading.
-    if (wifi.rssiDbm in -126..-1) parts += "−${-wifi.rssiDbm} ${stringResource(R.string.unit_dbm)}"
-    if (wifi.linkSpeedMbps > 0) parts += "${wifi.linkSpeedMbps} ${stringResource(R.string.unit_mbps)}"
-    return parts.joinToString(" · ")
 }
 
 @Composable

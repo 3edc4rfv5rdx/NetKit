@@ -74,4 +74,48 @@ class NetTest {
         assertNull(wifiBand(-1))
         assertNull(wifiBand(60480))
     }
+
+    @Test
+    fun wifiChannels() {
+        assertEquals(1, wifiChannel(2412))
+        assertEquals(6, wifiChannel(2437))
+        assertEquals(13, wifiChannel(2472))
+        assertEquals(14, wifiChannel(2484))
+        assertEquals(36, wifiChannel(5180))
+        assertEquals(165, wifiChannel(5825))
+        assertEquals(1, wifiChannel(5955))
+        assertEquals(233, wifiChannel(7115))
+        assertNull(wifiChannel(0))
+        assertNull(wifiChannel(2400))
+    }
+
+    @Test
+    fun signalPercentages() {
+        assertEquals(0, signalPercent(-127))
+        assertEquals(0, signalPercent(-100))
+        assertEquals(50, signalPercent(-75))
+        assertEquals(100, signalPercent(-50))
+        assertEquals(100, signalPercent(-30))
+    }
+
+    @Test
+    fun wifiStandards() {
+        assertEquals("Wi‑Fi 4 (802.11n)", wifiStandardLabel(4, 2437))
+        assertEquals("Wi‑Fi 6 (802.11ax)", wifiStandardLabel(6, 5180))
+        assertEquals("Wi‑Fi 6E (802.11ax)", wifiStandardLabel(6, 5955))
+        assertNull(wifiStandardLabel(0, 5180))
+    }
+
+    @Test
+    fun durations() {
+        val u = DurationUnits("d", "h", "min", "s")
+        assertEquals("30 s", formatDuration(30, u))
+        assertEquals("1 min", formatDuration(60, u))
+        assertEquals("1 h", formatDuration(3_600, u))
+        assertEquals("1 h 30 min", formatDuration(5_400, u))
+        assertEquals("1 d", formatDuration(86_400, u))
+        // Two parts at most, and a zero in the middle is left out.
+        assertEquals("1 d 1 h", formatDuration(90_061, u))
+        assertEquals("2 d", formatDuration(2 * 86_400 + 59, u))
+    }
 }

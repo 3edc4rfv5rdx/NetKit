@@ -10,17 +10,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -39,14 +33,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import xx.netkit.AppSettings
-import xx.netkit.PingFailure
-import xx.netkit.PingState
 import xx.netkit.PingStats
 import xx.netkit.PingViewModel
 import xx.netkit.Probe
@@ -68,18 +58,13 @@ private const val CHART_BARS = 60
 @Composable
 fun PingScreen(ping: PingViewModel, modifier: Modifier = Modifier) {
     val state by ping.state.collectAsState()
-    // The last host used, or a well-known one the first time.
-    var host by rememberSaveable { mutableStateOf(AppSettings.hostHistory.value.firstOrNull() ?: AppSettings.DEFAULT_HOST) }
+    var host by rememberSaveable { mutableStateOf(initialHost()) }
     var countIndex by rememberSaveable { mutableStateOf(0) }
     var intervalIndex by rememberSaveable { mutableStateOf(0) }
-    val focus = LocalFocusManager.current
     // Leaving the screen ends the run: nothing pings out of sight.
     DisposableEffect(ping) { onDispose { ping.stop() } }
 
-    val start = {
-        focus.clearFocus()
-        ping.start(host, COUNTS[countIndex], INTERVALS[intervalIndex])
-    }
+    val start = { ping.start(host, COUNTS[countIndex], INTERVALS[intervalIndex]) }
     // Newest on top, so the latest probe is in view without scrolling.
     val newestFirst = remember(state.probes) { state.probes.asReversed() }
 
@@ -89,30 +74,15 @@ fun PingScreen(ping: PingViewModel, modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item(key = "host") {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                HostField(
-                    value = host,
-                    onValueChange = { host = it },
-                    onGo = start,
-                    modifier = Modifier.weight(1f),
-                    enabled = !state.running,
-                    isError = state.failure != null,
-                    supportingText = hostNote(state),
-                )
-                FilledIconButton(
-                    onClick = { if (state.running) ping.stop() else start() },
-                    enabled = state.running || host.isNotBlank(),
-                    // As tall as the field beside it, so it reads as the screen's main button.
-                    modifier = Modifier.padding(start = 8.dp).size(56.dp),
-                ) {
-                    val iconModifier = Modifier.size(32.dp)
-                    if (state.running) {
-                        Icon(Icons.Filled.Stop, stringResource(R.string.ping_stop), iconModifier)
-                    } else {
-                        Icon(Icons.Filled.PlayArrow, stringResource(R.string.ping_start), iconModifier)
-                    }
-                }
-            }
+            HostRow(
+                host = host,
+                onHostChange = { host = it },
+                running = state.running,
+                onStart = start,
+                onStop = ping::stop,
+                note = hostNote(state.failure, state.failureText, state.address),
+                isError = state.failure != null,
+            )
         }
         item(key = "options") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -138,14 +108,6 @@ fun PingScreen(ping: PingViewModel, modifier: Modifier = Modifier) {
         }
         items(newestFirst, key = { it.seq }) { ProbeRow(it) }
     }
-}
-
-/** Under the field: the address a name resolved to, or why nothing came of it. */
-@Composable
-private fun hostNote(state: PingState): String? = when (state.failure) {
-    PingFailure.UNKNOWN_HOST -> stringResource(R.string.ping_unknown_host)
-    PingFailure.FAILED -> listOfNotNull(stringResource(R.string.ping_failed), state.failureText).joinToString(": ")
-    null -> state.address
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

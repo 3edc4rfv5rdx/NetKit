@@ -33,7 +33,6 @@
     <string name="row_gateway">Шлюз</string>
     <string name="row_private_dns">Частный DNS</string>
     <string name="row_public_ip">Внешний IP</string>
-    <string name="unit_ghz">ГГц</string>
     <string name="unit_dbm">дБм</string>
     <string name="unit_mbps">Мбит/с</string>
     <string name="calc_input">Адрес и префикс</string>
@@ -66,8 +65,8 @@
     <string name="calc_subnets">Подсетей</string>
     <string name="calc_host_range">Узлы</string>
     <string name="host">Узел</string>
-    <string name="ping_start">Старт</string>
-    <string name="ping_stop">Стоп</string>
+    <string name="start">Старт</string>
+    <string name="stop">Стоп</string>
     <string name="ping_count">Количество</string>
     <string name="ping_interval">Интервал</string>
     <string name="ping_sent">Отправлено</string>
@@ -78,9 +77,24 @@
     <string name="ping_avg">Сред</string>
     <string name="ping_max">Макс</string>
     <string name="ping_no_answer">Нет ответа</string>
-    <string name="ping_unknown_host">Неизвестный узел</string>
-    <string name="ping_failed">Пинг не удался</string>
+    <string name="unknown_host">Неизвестный узел</string>
+    <string name="probe_failed">Ошибка</string>
     <string name="unit_ms">мс</string>
     <string name="unit_s">с</string>
     <string name="clear">Очистить</string>
+    <string name="trace_not_reached">Узел не достигнут</string>
+    <string name="row_signal">Сигнал</string>
+    <string name="row_link_speed">Скорость</string>
+    <string name="row_frequency">Частота</string>
+    <string name="channel">канал</string>
+    <string name="row_standard">Стандарт</string>
+    <string name="row_dhcp_server">DHCP-сервер</string>
+    <string name="row_lease">Аренда</string>
+    <string name="row_device_name">Имя устройства</string>
+    <string name="unit_mhz">МГц</string>
+    <string name="unit_day">д</string>
+    <string name="unit_hour">ч</string>
+    <string name="unit_minute">мин</string>
+    <string name="show_wifi_name">Показать имя сети</string>
+    <string name="wifi_name_needs_location">Включите геолокацию чтобы увидеть имя сети</string>
 </resources>

@@ -56,4 +56,16 @@ class WifiTest {
         val once = sortForList(listOf(ap("a", -80), ap("a", -60)))
         assertEquals(listOf(-60), once.map { it.levelDbm })
     }
+
+    @Test
+    fun zoomKeepsThePointUnderTheFingers() {
+        // 1000 px wide, scrolled 200, fingers at 100: the point at 300 is under them.
+        // Doubled, that point is at 600, so the offset becomes 500.
+        assertEquals(500f, anchoredOffset(200f, 100f, 1000f, 2000f, 400f), 0.001f)
+        // Shrunk below the viewport: nothing to scroll.
+        assertEquals(0f, anchoredOffset(200f, 100f, 1000f, 300f, 400f), 0.001f)
+        // Pushed past the right end: held at the end.
+        assertEquals(600f, anchoredOffset(600f, 400f, 1000f, 1000f, 400f), 0.001f)
+        assertEquals(0f, anchoredOffset(50f, 10f, 0f, 500f, 400f), 0.001f)
+    }
 }

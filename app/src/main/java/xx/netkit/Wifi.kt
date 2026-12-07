@@ -101,3 +101,18 @@ fun channelFrequency(band: WifiBand, channel: Int): Int = when (band) {
     WifiBand.GHZ_5 -> 5000 + channel * 5
     WifiBand.GHZ_6 -> 5950 + channel * 5
 }
+
+/** How far the graph can be stretched by hand, against its drawn width. */
+const val MIN_GRAPH_ZOOM = 0.5f
+const val MAX_GRAPH_ZOOM = 4f
+
+/**
+ * The scroll offset that keeps the point under the fingers, [anchor] px from
+ * the viewport's left, in place when the graph's width goes from [oldWidth]
+ * to [newWidth]; kept within what the new width can scroll.
+ */
+fun anchoredOffset(offset: Float, anchor: Float, oldWidth: Float, newWidth: Float, viewport: Float): Float {
+    if (oldWidth <= 0f) return 0f
+    val moved = (offset + anchor) * newWidth / oldWidth - anchor
+    return moved.coerceIn(0f, (newWidth - viewport).coerceAtLeast(0f))
+}

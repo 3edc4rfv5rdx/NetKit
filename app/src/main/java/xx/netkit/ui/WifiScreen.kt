@@ -7,7 +7,11 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.rememberScrollableState
+import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,7 +26,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -38,6 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -46,11 +50,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChanged
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -63,13 +73,18 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleStartEffect
+import kotlin.math.abs
 import kotlinx.coroutines.delay
+import xx.netkit.AppSettings
+import xx.netkit.MAX_GRAPH_ZOOM
+import xx.netkit.MIN_GRAPH_ZOOM
 import xx.netkit.R
 import xx.netkit.WIFI_PERMISSIONS
 import xx.netkit.WifiAp
 import xx.netkit.WifiBand
 import xx.netkit.WifiBlocker
 import xx.netkit.WifiScanViewModel
+import xx.netkit.anchoredOffset
 import xx.netkit.channelFrequency
 import xx.netkit.channelTicks
 import xx.netkit.formatDuration
@@ -233,6 +248,37 @@ private fun BlockerCard(blocker: WifiBlocker, onGranted: () -> Unit) {
     }
 }
 
+/**
+ * Two fingers moving apart or together across the graph: [onPinch] gets the
+ * change of their horizontal spread and the point between them, and the moves
+ * are consumed so neither the graph's scroll nor the page's takes them. One
+ * finger is left alone. [onEnd] when the last finger lifts after a pinch.
+ */
+private suspend fun PointerInputScope.detectHorizontalPinch(
+    onPinch: (factor: Float, anchor: Float) -> Unit,
+    onEnd: () -> Unit,
+) {
+    val minSpread = 24.dp.toPx()
+    awaitEachGesture {
+        var pinched = false
+        do {
+            val event = awaitPointerEvent(PointerEventPass.Initial)
+            val fingers = event.changes.filter { it.pressed }
+            if (fingers.size >= 2) {
+                val (a, b) = fingers
+                val before = abs(a.previousPosition.x - b.previousPosition.x)
+                val now = abs(a.position.x - b.position.x)
+                if (before >= minSpread && now >= minSpread && before != now) {
+                    onPinch(now / before, (a.position.x + b.position.x) / 2f)
+                    pinched = true
+                }
+                event.changes.forEach { if (it.positionChanged()) it.consume() }
+            }
+        } while (event.changes.any { it.pressed })
+        if (pinched) onEnd()
+    }
+}
+
 /** How wide one MHz is drawn in each band, so neighbouring channels stand apart; the graph scrolls sideways. */
 private fun dpPerMhz(band: WifiBand): Float = when (band) {
     WifiBand.GHZ_2_4 -> 8f
@@ -256,17 +302,27 @@ private fun ChannelGraph(band: WifiBand, aps: List<WifiAp>, selected: List<WifiA
     val labelStyle = TextStyle(fontSize = 13.sp, color = ink)
     val nameStyle = TextStyle(fontSize = 14.sp)
     val hidden = stringResource(R.string.wifi_hidden)
-    val scroll = rememberScrollState()
+    val context = LocalContext.current
     val density = LocalDensity.current
-    val graphWidth = ((band.toMhz - band.fromMhz) * dpPerMhz(band)).dp
-    fun xDp(mhz: Float) = ((mhz - band.fromMhz) * dpPerMhz(band)).dp
-
-    // A new band starts at its left edge; a picked network is brought to the middle.
-    LaunchedEffect(band) { scroll.scrollTo(0) }
+    // Two fingers stretch the channels; each band keeps its own stretch.
+    var zoom by remember(band) { mutableFloatStateOf(AppSettings.graphZoom(context, band.key)) }
+    val pxPerMhz = with(density) { (dpPerMhz(band) * zoom).dp.toPx() }
+    val graphWidth = (band.toMhz - band.fromMhz) * pxPerMhz
+    var viewport by remember { mutableIntStateOf(0) }
+    // Scrolled by hand, not by horizontalScroll: a stretch has to move the offset
+    // in the same step as the width, or the point under the fingers runs away.
+    var offset by remember(band) { mutableFloatStateOf(0f) }
+    fun maxOffset() = (graphWidth - viewport).coerceAtLeast(0f)
+    val scroll = rememberScrollableState { delta ->
+        val before = offset
+        offset = (offset - delta).coerceIn(0f, maxOffset())
+        before - offset
+    }
+    // A picked network is brought to the middle.
     LaunchedEffect(focus?.bssid, band) {
         val ap = focus ?: return@LaunchedEffect
-        val center = with(density) { xDp(ap.centerMhz.toFloat()).toPx() }
-        scroll.animateScrollTo((center - scroll.viewportSize / 2f).toInt().coerceIn(0, scroll.maxValue))
+        val target = ((ap.centerMhz - band.fromMhz) * pxPerMhz - viewport / 2f).coerceIn(0f, maxOffset())
+        scroll.animateScrollBy(offset - target)
     }
 
     fun levelY(dbm: Int, bottom: Float, top: Float) =
@@ -284,11 +340,32 @@ private fun ChannelGraph(band: WifiBand, aps: List<WifiAp>, selected: List<WifiA
                     drawText(label, topLeft = Offset(size.width - label.size.width - 4.dp.toPx(), ly - label.size.height / 2f))
                 }
             }
-            Box(Modifier.weight(1f).fillMaxHeight().horizontalScroll(scroll)) {
-                Canvas(Modifier.width(graphWidth).fillMaxHeight()) {
+            Box(
+                Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .clipToBounds()
+                    .onSizeChanged { viewport = it.width }
+                    .pointerInput(band) {
+                        detectHorizontalPinch(
+                            onPinch = { factor, anchor ->
+                                val newZoom = (zoom * factor).coerceIn(MIN_GRAPH_ZOOM, MAX_GRAPH_ZOOM)
+                                val oldWidth = (band.toMhz - band.fromMhz) * dpPerMhz(band) * zoom.dp.toPx()
+                                val newWidth = (band.toMhz - band.fromMhz) * dpPerMhz(band) * newZoom.dp.toPx()
+                                offset = anchoredOffset(offset, anchor, oldWidth, newWidth, viewport.toFloat())
+                                zoom = newZoom
+                            },
+                            onEnd = { AppSettings.setGraphZoom(context, band.key, zoom) },
+                        )
+                    }
+                    .scrollable(scroll, Orientation.Horizontal, reverseDirection = false),
+            ) {
+                Canvas(Modifier.fillMaxSize()) {
                     val bottom = size.height - TICK_ROOM.toPx()
                     val top = 4.dp.toPx()
-                    fun x(mhz: Float) = xDp(mhz).toPx()
+                    // Held in range here too: a turned phone changes the viewport under an old offset.
+                    val shift = offset.coerceIn(0f, maxOffset())
+                    fun x(mhz: Float) = (mhz - band.fromMhz) * pxPerMhz - shift
                     for (dbm in GRAPH_MIN_DBM..GRAPH_MAX_DBM step 20) {
                         val ly = levelY(dbm, bottom, top)
                         drawLine(ink.copy(alpha = 0.2f), Offset(0f, ly), Offset(size.width, ly), 1.dp.toPx())
@@ -324,8 +401,10 @@ private fun ChannelGraph(band: WifiBand, aps: List<WifiAp>, selected: List<WifiA
                             overflow = TextOverflow.Ellipsis,
                             constraints = Constraints(maxWidth = (x1 - x0).toInt().coerceAtLeast(1) + 40.dp.roundToPx()),
                         )
+                        // Kept inside the band's ends, not the visible window: a name
+                        // must not cling to the edge while its hill is out of sight.
                         val nx = ((x0 + x1) / 2 - name.size.width / 2f)
-                            .coerceIn(0f, (size.width - name.size.width).coerceAtLeast(0f))
+                            .coerceIn(-shift, (graphWidth - shift - name.size.width).coerceAtLeast(-shift))
                         drawText(name, topLeft = Offset(nx, (peak - name.size.height).coerceAtLeast(0f)))
                     }
                 }

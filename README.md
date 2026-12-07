@@ -41,7 +41,8 @@ Work in progress: the home screen, ping, traceroute, MTR, the Wi‑Fi analyzer a
   and as high as its signal, and a list, strongest first, with level, channel,
   width, security, standard and MAC; the network you are on is marked. Tap networks
   to see only them on the graph; All networks brings back the rest. The graph
-  scrolls sideways so neighbouring channels stand apart. Scans
+  scrolls sideways so neighbouring channels stand apart, and two fingers
+  stretch or squeeze it; each band keeps its stretch. Scans
   every 30 seconds while open, Android's limit; needs location access and
   location turned on.
 - **IP calculator**: an address with a prefix or a mask, worked out as you

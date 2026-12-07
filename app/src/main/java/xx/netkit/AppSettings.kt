@@ -31,6 +31,8 @@ object AppSettings {
     private const val KEY_LANGUAGE = "language"
     private const val KEY_HOST_HISTORY = "host_history"
     private const val KEY_RESOLVE_NAMES = "resolve_names"
+    /** One key per band: the band's name follows. */
+    private const val KEY_GRAPH_ZOOM = "graph_zoom_"
 
     /** What a host field opens with before anything has been typed into one. */
     const val DEFAULT_HOST = "8.8.8.8"
@@ -73,6 +75,14 @@ object AppSettings {
     fun setResolveNames(context: Context, resolve: Boolean) {
         _resolveNames.value = resolve
         prefs(context).edit { putBoolean(KEY_RESOLVE_NAMES, resolve) }
+    }
+
+    /** The Wi-Fi graph's stretch for one band, 1 when never set. */
+    fun graphZoom(context: Context, bandKey: String): Float =
+        prefs(context).getFloat(KEY_GRAPH_ZOOM + bandKey, 1f)
+
+    fun setGraphZoom(context: Context, bandKey: String, zoom: Float) {
+        prefs(context).edit { putFloat(KEY_GRAPH_ZOOM + bandKey, zoom) }
     }
 
     /** [host] to the front of the history; an earlier copy, in any letter case, goes. */

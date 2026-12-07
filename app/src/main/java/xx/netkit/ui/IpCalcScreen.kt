@@ -88,6 +88,7 @@ fun IpCalcScreen(initial: String?, modifier: Modifier = Modifier) {
                 // Uri: digits, dots and the slash on one keyboard.
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false),
                 isError = error != null,
+                trailingIcon = { if (text.isNotEmpty()) ClearButton { text = "" } },
                 supportingText = {
                     Text(
                         when (error) {
@@ -159,7 +160,7 @@ private fun SplitPartCard(index: Int, part: Ipv4Subnet, isOwn: Boolean) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         groupDigits(index + 1L),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodyLarge,
                         color = scheme.onSurfaceVariant,
                         modifier = Modifier.padding(end = 12.dp),
                     )
@@ -205,7 +206,7 @@ private fun SubnetCard(subnet: Ipv4Subnet) {
 
                 Text(
                     stringResource(R.string.calc_binary),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 8.dp),
                 )
@@ -219,7 +220,8 @@ private fun SubnetCard(subnet: Ipv4Subnet) {
 
 @Composable
 private fun BinaryLine(text: AnnotatedString) {
-    Text(text, style = MaterialTheme.typography.bodyMedium, fontFamily = FontFamily.Monospace)
+    // Small on purpose: 35 monospaced characters have to fit a phone's width.
+    Text(text, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
 }
 
 /** The value bit by bit, its first [prefix] bits — the network part — in [color]. */

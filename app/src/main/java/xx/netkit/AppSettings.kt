@@ -29,6 +29,13 @@ object AppSettings {
     private const val KEY_THEME = "theme_mode"
     private const val KEY_ACCENT = "accent_index"
     private const val KEY_LANGUAGE = "language"
+    private const val KEY_HOST_HISTORY = "host_history"
+
+    /** What a host field opens with before anything has been typed into one. */
+    const val DEFAULT_HOST = "8.8.8.8"
+
+    /** How many hosts the history keeps. */
+    private const val HOST_HISTORY_SIZE = 10
 
     private val _themeMode = MutableStateFlow(ThemeMode.SYSTEM)
     val themeMode: StateFlow<ThemeMode> = _themeMode.asStateFlow()
@@ -36,10 +43,29 @@ object AppSettings {
     private val _accentIndex = MutableStateFlow(0)
     val accentIndex: StateFlow<Int> = _accentIndex.asStateFlow()
 
+    /**
+     * Hosts typed into the tools, newest first, each once: the host fields offer
+     * them as you type. One list for every tool, so a host pinged is at hand in
+     * the next tool too.
+     */
+    private val _hostHistory = MutableStateFlow<List<String>>(emptyList())
+    val hostHistory: StateFlow<List<String>> = _hostHistory.asStateFlow()
+
     fun load(context: Context) {
         val prefs = prefs(context)
         _themeMode.value = enumOr(prefs.getString(KEY_THEME, null), ThemeMode.SYSTEM)
         _accentIndex.value = prefs.getInt(KEY_ACCENT, 0).coerceIn(0, ACCENT_COUNT - 1)
+        _hostHistory.value = prefs.getString(KEY_HOST_HISTORY, null)
+            ?.split('\n')
+            ?.filter { it.isNotBlank() }
+            .orEmpty()
+    }
+
+    /** [host] to the front of the history; an earlier copy, in any letter case, goes. */
+    fun rememberHost(context: Context, host: String) {
+        val history = addToHistory(_hostHistory.value, host, HOST_HISTORY_SIZE)
+        _hostHistory.value = history
+        prefs(context).edit { putString(KEY_HOST_HISTORY, history.joinToString("\n")) }
     }
 
     fun setThemeMode(context: Context, mode: ThemeMode) {
@@ -68,6 +94,24 @@ object AppSettings {
         enumValues<T>().firstOrNull { it.name == name } ?: fallback
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+}
+
+/** [item] first, without its earlier copies, the list cut to [limit]. Blank items are not kept. */
+fun addToHistory(history: List<String>, item: String, limit: Int): List<String> {
+    val clean = item.trim()
+    if (clean.isEmpty()) return history
+    return (listOf(clean) + history.filterNot { it.equals(clean, ignoreCase = true) }).take(limit)
+}
+
+/**
+ * What the drop-down offers: every host from the arrow; while typing, those
+ * containing the text, in any letter case, but not the very host already typed.
+ */
+fun hostSuggestions(history: List<String>, typed: String, showAll: Boolean): List<String> {
+    if (showAll) return history
+    val text = typed.trim()
+    if (text.isEmpty()) return emptyList()
+    return history.filter { it.contains(text, ignoreCase = true) && !it.equals(text, ignoreCase = true) }
 }
 
 // ---------- Language ----------

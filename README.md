@@ -6,7 +6,7 @@
 ![Kotlin](https://img.shields.io/badge/Kotlin-Compose-7F52FF?logo=kotlin&logoColor=white)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
-Work in progress: the home screen and the IP calculator work, the other tools are not built yet.
+Work in progress: the home screen, ping and the IP calculator work, the other tools are not built yet.
 
 ## Home screen
 
@@ -15,7 +15,13 @@ Work in progress: the home screen and the IP calculator work, the other tools ar
   DNS when in use, and the public IP. Read again whenever the network changes
   and on the refresh button. A long press selects an address to copy.
 - **Tools**: Ping, Traceroute, MTR, Wi‑Fi analyzer, LAN scanner, port scanner,
-  DNS lookup and IP calculator, as tiles under the connection.
+  DNS lookup and IP calculator, as tiles two to a row under the connection.
+- **Ping**: a host by name or address, until stopped or 3, 10 or 60 times, every
+  1, 0.5 or 0.2 s. Sent, received, loss, jitter and min/avg/max as it goes, the
+  last 60 round trips as bars (a lost one in red), and every probe with its TTL
+  and time, newest on top. Runs the phone's own `ping`; leaving the screen stops
+  it. The last 10 hosts that resolved drop down under the field, narrowed to
+  those matching what is typed.
 - **IP calculator**: an address with a prefix or a mask, worked out as you
   type: network, mask, wildcard, broadcast, first and last host, host and
   address counts, class, the kind of range (private, carrier NAT, loopback …),

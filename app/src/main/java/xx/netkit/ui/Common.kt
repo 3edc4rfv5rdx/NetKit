@@ -15,11 +15,18 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SegmentedButtonColors
+import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -27,6 +34,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -88,6 +97,35 @@ fun isDarkTheme(mode: ThemeMode, systemInDark: Boolean): Boolean = when (mode) {
     ThemeMode.DARK -> true
 }
 
+/** Every text style a step larger than Material's, for reading at arm's length. */
+private const val TEXT_SCALE = 1.15f
+
+// Arithmetic on an unspecified size throws; Material's styles specify both, the guard is for a future one that does not.
+private fun TextStyle.scaled(): TextStyle = copy(
+    fontSize = if (fontSize.isSpecified) fontSize * TEXT_SCALE else fontSize,
+    lineHeight = if (lineHeight.isSpecified) lineHeight * TEXT_SCALE else lineHeight,
+)
+
+private val AppTypography = Typography().let { t ->
+    Typography(
+        displayLarge = t.displayLarge.scaled(),
+        displayMedium = t.displayMedium.scaled(),
+        displaySmall = t.displaySmall.scaled(),
+        headlineLarge = t.headlineLarge.scaled(),
+        headlineMedium = t.headlineMedium.scaled(),
+        headlineSmall = t.headlineSmall.scaled(),
+        titleLarge = t.titleLarge.scaled(),
+        titleMedium = t.titleMedium.scaled(),
+        titleSmall = t.titleSmall.scaled(),
+        bodyLarge = t.bodyLarge.scaled(),
+        bodyMedium = t.bodyMedium.scaled(),
+        bodySmall = t.bodySmall.scaled(),
+        labelLarge = t.labelLarge.scaled(),
+        labelMedium = t.labelMedium.scaled(),
+        labelSmall = t.labelSmall.scaled(),
+    )
+}
+
 @Composable
 fun NetKitTheme(themeMode: ThemeMode, accentIndex: Int, content: @Composable () -> Unit) {
     val dark = isDarkTheme(themeMode, isSystemInDarkTheme())
@@ -95,7 +133,43 @@ fun NetKitTheme(themeMode: ThemeMode, accentIndex: Int, content: @Composable () 
         primary = accentAt(accentIndex),
         onPrimary = Color.White,
     )
-    MaterialTheme(colorScheme = scheme, content = content)
+    MaterialTheme(colorScheme = scheme, typography = AppTypography, content = content)
+}
+
+// ---------- Fields ----------
+
+/** The X at the end of a text field that empties it. */
+@Composable
+fun ClearButton(onClear: () -> Unit) {
+    IconButton(onClick = onClear) {
+        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.clear))
+    }
+}
+
+// ---------- Choices ----------
+
+/**
+ * Segmented buttons that read at a glance: the picked one filled with the
+ * accent, the rest plain cards. A run in progress locks them; the pick stays
+ * in the accent, only paler, so it still shows what is running.
+ */
+@Composable
+fun accentSegmentedColors(): SegmentedButtonColors {
+    val scheme = MaterialTheme.colorScheme
+    return SegmentedButtonDefaults.colors(
+        activeContainerColor = scheme.primary,
+        activeContentColor = scheme.onPrimary,
+        activeBorderColor = scheme.primary,
+        inactiveContainerColor = scheme.surfaceContainer,
+        inactiveContentColor = scheme.onSurface,
+        inactiveBorderColor = scheme.outline,
+        disabledActiveContainerColor = scheme.primary.copy(alpha = 0.55f),
+        disabledActiveContentColor = scheme.onPrimary,
+        disabledActiveBorderColor = scheme.primary.copy(alpha = 0.55f),
+        disabledInactiveContainerColor = scheme.surfaceContainer,
+        disabledInactiveContentColor = scheme.onSurface.copy(alpha = 0.38f),
+        disabledInactiveBorderColor = scheme.outline.copy(alpha = 0.38f),
+    )
 }
 
 // ---------- Result rows ----------
@@ -110,13 +184,13 @@ fun InfoRow(label: String, value: String) {
     Row {
         Text(
             label,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(end = 12.dp),
         )
         Text(
             value,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.End,
             modifier = Modifier.weight(1f),

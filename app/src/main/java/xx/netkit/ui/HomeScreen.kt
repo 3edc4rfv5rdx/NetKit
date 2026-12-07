@@ -4,7 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -48,8 +48,12 @@ import xx.netkit.WifiLink
 import xx.netkit.prefixToMask
 import xx.netkit.wifiBand
 
-/** Tiles per row; two rows hold all eight tools. */
-private const val TILE_COLUMNS = 4
+/**
+ * Tiles per row: two, so each name fits on one line under its icon in large
+ * type ("IP-калькулятор" does not fit a quarter of the width).
+ */
+private const val TILE_COLUMNS = 2
+private val TILE_HEIGHT = 76.dp
 
 /** The current connection on top, the tools as tiles under it. */
 @Composable
@@ -83,8 +87,9 @@ private fun ConnectionCard(state: ConnectionState, onRefresh: () -> Unit) {
             // Addresses are there to be copied: a long press selects any of them.
             SelectionContainer(Modifier.padding(end = 12.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    state.info?.let { ConnectionRows(it) }
+                    // The public address first: it is what is looked for most often.
                     InfoRow(stringResource(R.string.row_public_ip), publicIpText(state))
+                    state.info?.let { ConnectionRows(it) }
                 }
             }
         }
@@ -158,11 +163,11 @@ private fun ToolTiles(onOpen: (Screen) -> Unit) {
 @Composable
 private fun ToolTile(tool: Screen, modifier: Modifier, onOpen: (Screen) -> Unit) {
     Card(
-        modifier = modifier.aspectRatio(1f).clickable { onOpen(tool) },
+        modifier = modifier.height(TILE_HEIGHT).clickable { onOpen(tool) },
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
         Column(
-            Modifier.fillMaxSize().padding(4.dp),
+            Modifier.fillMaxSize().padding(horizontal = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
@@ -170,13 +175,13 @@ private fun ToolTile(tool: Screen, modifier: Modifier, onOpen: (Screen) -> Unit)
                 tool.icon(),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(32.dp),
+                modifier = Modifier.size(30.dp),
             )
             Text(
                 stringResource(tool.titleRes),
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.titleSmall,
                 textAlign = TextAlign.Center,
-                maxLines = 2,
+                maxLines = 1,
                 modifier = Modifier.padding(top = 4.dp),
             )
         }

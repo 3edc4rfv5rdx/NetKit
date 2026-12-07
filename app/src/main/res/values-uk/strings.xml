@@ -65,4 +65,22 @@
     <string name="calc_split_more">Більше підмереж</string>
     <string name="calc_subnets">Підмереж</string>
     <string name="calc_host_range">Вузли</string>
+    <string name="host">Вузол</string>
+    <string name="ping_start">Старт</string>
+    <string name="ping_stop">Стоп</string>
+    <string name="ping_count">Кількість</string>
+    <string name="ping_interval">Інтервал</string>
+    <string name="ping_sent">Надіслано</string>
+    <string name="ping_received">Отримано</string>
+    <string name="ping_loss">Втрати</string>
+    <string name="ping_jitter">Джитер</string>
+    <string name="ping_min">Мін</string>
+    <string name="ping_avg">Сер</string>
+    <string name="ping_max">Макс</string>
+    <string name="ping_no_answer">Немає відповіді</string>
+    <string name="ping_unknown_host">Невідомий вузол</string>
+    <string name="ping_failed">Пінг не вдався</string>
+    <string name="unit_ms">мс</string>
+    <string name="unit_s">с</string>
+    <string name="clear">Очистити</string>
 </resources>

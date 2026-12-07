@@ -73,4 +73,22 @@
     <string name="calc_split_more">More subnets</string>
     <string name="calc_subnets">Subnets</string>
     <string name="calc_host_range">Hosts</string>
+    <string name="host">Host</string>
+    <string name="ping_start">Start</string>
+    <string name="ping_stop">Stop</string>
+    <string name="ping_count">Count</string>
+    <string name="ping_interval">Interval</string>
+    <string name="ping_sent">Sent</string>
+    <string name="ping_received">Received</string>
+    <string name="ping_loss">Loss</string>
+    <string name="ping_jitter">Jitter</string>
+    <string name="ping_min">Min</string>
+    <string name="ping_avg">Avg</string>
+    <string name="ping_max">Max</string>
+    <string name="ping_no_answer">No answer</string>
+    <string name="ping_unknown_host">Unknown host</string>
+    <string name="ping_failed">Ping failed</string>
+    <string name="unit_ms">ms</string>
+    <string name="unit_s">s</string>
+    <string name="clear">Clear</string>
 </resources>

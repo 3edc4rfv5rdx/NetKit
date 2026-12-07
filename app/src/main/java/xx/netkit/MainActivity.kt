@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.core.graphics.drawable.toDrawable
+import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.about.About
 import dev.about.AboutConfig
 import dev.updater.AboutUpdater
@@ -50,6 +51,7 @@ import dev.updater.UpdaterConfig
 import xx.netkit.ui.ComingSoonScreen
 import xx.netkit.ui.HomeScreen
 import xx.netkit.ui.IpCalcScreen
+import xx.netkit.ui.PingScreen
 import xx.netkit.ui.NetKitTheme
 import xx.netkit.ui.SettingsScreen
 import xx.netkit.ui.WindowDark
@@ -165,6 +167,7 @@ private fun MainScreen(connection: ConnectionViewModel, onAbout: () -> Unit, onC
                 Screen.HOME -> HomeScreen(connection, onOpen = { screen = it })
                 Screen.SETTINGS -> SettingsScreen()
                 Screen.IP_CALC -> IpCalcScreen(initial = ownSubnet(connection))
+                Screen.PING -> PingScreen(viewModel())
                 else -> ComingSoonScreen()
             }
         }

@@ -3,6 +3,10 @@
 > N=new feature, E=error fix, F=fine-tune, R=refactor, I=infrastructure
 
 ## Unreleased
+- F: An X at the end of the host and calculator fields empties them.
+- F: All text a step larger; the tool tiles are two to a row, each name on one line under its icon.
+- F: The public IP is the first line of the connection block.
+- N: Ping: the last 10 hosts in a drop-down that narrows as you type, count (∞ by default, 3, 10, 60) and interval on accent-filled buttons, live loss, jitter and min/avg/max, a bar chart of the last round trips, and every probe listed.
 - F: Result rows give the value the rest of the line, so each part of a split shows its host count and range and its broadcast alike, label left and value right.
 - F: Darker light-theme background, so the cards stand out.
 - F: Round −/+ in the accent colour for the split; the launcher icon is all white.

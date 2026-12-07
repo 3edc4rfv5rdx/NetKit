@@ -73,6 +73,15 @@ fun readConnection(context: Context): ConnectionInfo {
     )
 }
 
+/**
+ * What Wi-Fi names and scans need. Coarse is asked with fine so the system
+ * dialog offers the choice; only fine gives the names.
+ */
+val WIFI_PERMISSIONS = arrayOf(
+    Manifest.permission.ACCESS_FINE_LOCATION,
+    Manifest.permission.ACCESS_COARSE_LOCATION,
+)
+
 /** Fine location: what Android asks before it tells an app the Wi-Fi network's name. */
 fun hasWifiNameAccess(context: Context): Boolean =
     context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED

@@ -13,6 +13,8 @@
     <!-- The Wi-Fi link in detail: its name and router (these two only with
          location granted, Android's rule), and the DHCP lease. -->
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <!-- startScan: a normal permission, granted at install. -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 

@@ -6,7 +6,7 @@
 ![Kotlin](https://img.shields.io/badge/Kotlin-Compose-7F52FF?logo=kotlin&logoColor=white)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
-Work in progress: the home screen, ping, traceroute, MTR and the IP calculator work, the other tools are not built yet.
+Work in progress: the home screen, ping, traceroute, MTR, the Wi‑Fi analyzer and the IP calculator work, the other tools are not built yet.
 
 ## Home screen
 
@@ -36,6 +36,12 @@ Work in progress: the home screen, ping, traceroute, MTR and the IP calculator w
   silent.
 - **Names**: a tick under the host field turns reverse-DNS names on or off
   for ping, traceroute and MTR at once; off, they stay numeric.
+- **Wi‑Fi analyzer**: the networks around, band by band (2.4, 5, 6 GHz): a
+  graph of the channels where each network is a hill as wide as its channel
+  and as high as its signal, and a list, strongest first, with level, channel,
+  width, security, standard and MAC; the network you are on is marked. Scans
+  every 30 seconds while open, Android's limit; needs location access and
+  location turned on.
 - **IP calculator**: an address with a prefix or a mask, worked out as you
   type: network, mask, wildcard, broadcast, first and last host, host and
   address counts, class, the kind of range (private, carrier NAT, loopback …),

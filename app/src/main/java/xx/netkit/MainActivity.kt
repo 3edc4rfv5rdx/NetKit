@@ -54,6 +54,7 @@ import xx.netkit.ui.IpCalcScreen
 import xx.netkit.ui.MtrScreen
 import xx.netkit.ui.PingScreen
 import xx.netkit.ui.TracerouteScreen
+import xx.netkit.ui.WifiScreen
 import xx.netkit.ui.NetKitTheme
 import xx.netkit.ui.SettingsScreen
 import xx.netkit.ui.WindowDark
@@ -172,6 +173,7 @@ private fun MainScreen(connection: ConnectionViewModel, onAbout: () -> Unit, onC
                 Screen.PING -> PingScreen(viewModel())
                 Screen.TRACEROUTE -> TracerouteScreen(viewModel())
                 Screen.MTR -> MtrScreen(viewModel())
+                Screen.WIFI -> WifiScreen(viewModel())
                 else -> ComingSoonScreen()
             }
         }

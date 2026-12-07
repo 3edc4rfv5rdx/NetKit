@@ -99,4 +99,16 @@
     <string name="wifi_name_needs_location">Увімкніть геолокацію щоб побачити назву мережі</string>
     <string name="mtr_last">Остан</string>
     <string name="resolve_names">Імена вузлів через зворотний DNS</string>
+    <string name="unit_ghz">ГГц</string>
+    <string name="allow">Дозволити</string>
+    <string name="open_settings">Відкрити налаштування</string>
+    <string name="wifi_needs_permission">Для пошуку мереж потрібен доступ до місцезнаходження</string>
+    <string name="wifi_needs_location">Увімкніть місцезнаходження для пошуку мереж</string>
+    <string name="wifi_is_off">Wi‑Fi вимкнено</string>
+    <string name="wifi_scanned_ago">Скан %1$s тому</string>
+    <string name="wifi_throttled">Android дає 4 скани за 2 хвилини, показано останні результати</string>
+    <string name="wifi_none">У цьому діапазоні мереж немає</string>
+    <string name="wifi_hidden">Прихована мережа</string>
+    <string name="wifi_open">Відкрита</string>
+    <string name="wifi_connected">Підключено</string>
 </resources>

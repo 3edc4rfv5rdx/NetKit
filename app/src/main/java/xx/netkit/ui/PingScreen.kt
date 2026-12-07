@@ -14,11 +14,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -54,7 +50,6 @@ private val INTERVALS = listOf(1.0, 0.5, 0.2)
 /** Bars in the chart: the newest probes, oldest on the left. */
 private const val CHART_BARS = 60
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PingScreen(ping: PingViewModel, modifier: Modifier = Modifier) {
     val state by ping.state.collectAsState()
@@ -108,26 +103,6 @@ fun PingScreen(ping: PingViewModel, modifier: Modifier = Modifier) {
             item(key = "stats") { StatsCard(stats, state.probes) }
         }
         items(newestFirst, key = { it.seq }) { ProbeRow(it) }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun OptionRow(label: String, options: List<String>, selected: Int, enabled: Boolean, onPick: (Int) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(0.3f))
-        SingleChoiceSegmentedButtonRow(Modifier.weight(0.7f)) {
-            options.forEachIndexed { index, text ->
-                SegmentedButton(
-                    selected = index == selected,
-                    onClick = { onPick(index) },
-                    enabled = enabled,
-                    shape = SegmentedButtonDefaults.itemShape(index, options.size),
-                    colors = accentSegmentedColors(),
-                    icon = {},
-                ) { Text(text, style = MaterialTheme.typography.titleMedium, maxLines = 1) }
-            }
-        }
     }
 }
 

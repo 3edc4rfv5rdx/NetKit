@@ -1,6 +1,5 @@
 package xx.netkit.ui
 
-import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.text.BasicText
@@ -10,7 +9,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import xx.netkit.DurationUnits
 import xx.netkit.formatDuration
 import xx.netkit.hasWifiNameAccess
 import xx.netkit.signalPercent
@@ -58,6 +56,7 @@ import xx.netkit.ConnectionState
 import xx.netkit.ConnectionViewModel
 import xx.netkit.PublicIpStatus
 import xx.netkit.R
+import xx.netkit.WIFI_PERMISSIONS
 import xx.netkit.Screen
 import xx.netkit.Transport
 import xx.netkit.WifiLink
@@ -69,12 +68,6 @@ import xx.netkit.prefixToMask
  */
 private const val TILE_COLUMNS = 2
 private val TILE_HEIGHT = 76.dp
-
-/** Coarse is asked with fine so the system dialog offers the choice; only fine reveals the name. */
-private val WIFI_NAME_PERMISSIONS = arrayOf(
-    Manifest.permission.ACCESS_FINE_LOCATION,
-    Manifest.permission.ACCESS_COARSE_LOCATION,
-)
 
 /** The current connection on top, the tools as tiles under it. */
 @Composable
@@ -93,7 +86,7 @@ fun HomeScreen(connection: ConnectionViewModel, onOpen: (Screen) -> Unit, modifi
         ConnectionCard(
             state,
             onRefresh = connection::refresh,
-            onAskWifiName = { askWifiName.launch(WIFI_NAME_PERMISSIONS) },
+            onAskWifiName = { askWifiName.launch(WIFI_PERMISSIONS) },
         )
         ToolTiles(onOpen)
     }
@@ -170,7 +163,7 @@ private fun WifiRows(wifi: WifiLink, onAskWifiName: () -> Unit) {
     if (wifi.rssiDbm in -126..-1) {
         InfoRow(
             stringResource(R.string.row_signal),
-            "\u2212${-wifi.rssiDbm} ${stringResource(R.string.unit_dbm)} · ${signalPercent(wifi.rssiDbm)} %",
+            "${dbmText(wifi.rssiDbm)} · ${signalPercent(wifi.rssiDbm)} %",
         )
     }
     if (wifi.linkSpeedMbps > 0) {
@@ -206,14 +199,6 @@ private fun WifiNameNote(onAskWifiName: () -> Unit) {
         )
     }
 }
-
-@Composable
-private fun durationUnits() = DurationUnits(
-    day = stringResource(R.string.unit_day),
-    hour = stringResource(R.string.unit_hour),
-    minute = stringResource(R.string.unit_minute),
-    second = stringResource(R.string.unit_s),
-)
 
 /** The card's heading: the kind of network, with the Wi-Fi name when the system gives it. */
 @Composable

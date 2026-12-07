@@ -23,8 +23,10 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonColors
 import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -40,6 +42,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import xx.netkit.ACCENT_COUNT
+import xx.netkit.DurationUnits
 import xx.netkit.R
 import xx.netkit.ThemeMode
 
@@ -174,6 +177,53 @@ fun accentSegmentedColors(): SegmentedButtonColors {
         disabledInactiveContentColor = scheme.onSurface,
         disabledInactiveBorderColor = scheme.outline.copy(alpha = 0.38f),
     )
+}
+
+/**
+ * One choice among a few, as accent-filled segmented buttons in large type;
+ * with a [label], it stands at the left and the buttons take the rest.
+ */
+@Composable
+fun OptionRow(
+    options: List<String>,
+    selected: Int,
+    enabled: Boolean,
+    onPick: (Int) -> Unit,
+    label: String? = null,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (label != null) {
+            Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(0.3f))
+        }
+        SingleChoiceSegmentedButtonRow(if (label != null) Modifier.weight(0.7f) else Modifier.fillMaxWidth()) {
+            options.forEachIndexed { index, text ->
+                SegmentedButton(
+                    selected = index == selected,
+                    onClick = { onPick(index) },
+                    enabled = enabled,
+                    shape = SegmentedButtonDefaults.itemShape(index, options.size),
+                    colors = accentSegmentedColors(),
+                    icon = {},
+                ) { Text(text, style = MaterialTheme.typography.titleMedium, maxLines = 1) }
+            }
+        }
+    }
+}
+
+/** Units for [formatDuration] in the reader's language. */
+@Composable
+fun durationUnits() = DurationUnits(
+    day = stringResource(R.string.unit_day),
+    hour = stringResource(R.string.unit_hour),
+    minute = stringResource(R.string.unit_minute),
+    second = stringResource(R.string.unit_s),
+)
+
+/** A signal level, "−54 dBm", with a true minus sign. */
+@Composable
+fun dbmText(dbm: Int): String {
+    val number = if (dbm < 0) "\u2212${-dbm}" else dbm.toString()
+    return "$number ${stringResource(R.string.unit_dbm)}"
 }
 
 // ---------- Result rows ----------

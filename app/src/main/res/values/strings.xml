@@ -107,4 +107,16 @@
     <string name="row_bssid" translatable="false">BSSID</string>
     <string name="mtr_last">Last</string>
     <string name="resolve_names">Names by reverse DNS</string>
+    <string name="unit_ghz">GHz</string>
+    <string name="allow">Allow</string>
+    <string name="open_settings">Open settings</string>
+    <string name="wifi_needs_permission">Scanning for networks needs location access</string>
+    <string name="wifi_needs_location">Turn on location to scan for networks</string>
+    <string name="wifi_is_off">Wi‑Fi is off</string>
+    <string name="wifi_scanned_ago">Scanned %1$s ago</string>
+    <string name="wifi_throttled">Android allows 4 scans in 2 minutes, showing the last results</string>
+    <string name="wifi_none">No networks in this band</string>
+    <string name="wifi_hidden">Hidden network</string>
+    <string name="wifi_open">Open</string>
+    <string name="wifi_connected">Connected</string>
 </resources>

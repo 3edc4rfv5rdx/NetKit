@@ -1,0 +1,50 @@
+# NetKit
+
+**Network tools for Android in one app: your addresses at a glance, ping, traceroute, MTR, Wi‑Fi, LAN and port scans, DNS and an IP calculator.**
+
+![Android 11+](https://img.shields.io/badge/Android-11%2B-3DDC84?logo=android&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin-Compose-7F52FF?logo=kotlin&logoColor=white)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+
+Work in progress: the home screen works, the tools behind its tiles are not built yet.
+
+## Home screen
+
+- **Connection**: the kind of network and, on Wi‑Fi, the band, signal and link
+  speed; local IPv4 with its mask, global IPv6, gateway, DNS servers, Private
+  DNS when in use, and the public IP. Read again whenever the network changes
+  and on the refresh button. A long press selects an address to copy.
+- **Tools**: Ping, Traceroute, MTR, Wi‑Fi analyzer, LAN scanner, port scanner,
+  DNS lookup and IP calculator, as tiles under the connection.
+- **Settings** (⋮ menu): theme, colour, language (English, Русский,
+  Українська), and the update check at launch.
+
+## Privacy
+
+The public IP is asked of [ipify](https://www.ipify.org/) each time the app comes
+to the front and whenever the network changes; nothing but the request itself is
+sent. The check for a newer version goes to the home server in the local network
+and can be turned off. The app's data is left out of cloud backups and device
+transfers.
+
+## Build
+
+```bash
+./00-MakeAll.sh     # signed release build, installed on the emulator and the phone
+./05-Lint.sh        # Android Lint; app/lint.xml leaves out the shared modules
+./06-Test.sh        # unit tests
+```
+
+Requires JDK 21 and the Android SDK (compileSdk 36). Release signing reads
+`~/.my-safe/key.properties`. Without it the build still works, but the APK is unsigned.
+
+The in-app updater and the About dialog are compiled from
+`../shared/updater` and `../shared/about`. Clone the shared repository next to this one.
+
+## License
+
+[GNU General Public License v3.0](LICENSE).
+
+## Note
+
+This codebase was developed with the help of artificial intelligence tools.

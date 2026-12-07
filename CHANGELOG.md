@@ -1,0 +1,7 @@
+# CHANGELOG
+> Newest entries on top.
+> N=new feature, E=error fix, F=fine-tune, R=refactor, I=infrastructure
+
+## Unreleased
+- N: Home screen: the current connection (network, Wi‑Fi link, local and public IP, mask, gateway, DNS) over tiles for the eight tools.
+- I: The project is set up from the template: build scripts, updater and About, settings, and the launcher icon.

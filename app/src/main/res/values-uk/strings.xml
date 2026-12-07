@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings">Налаштування</string>
+    <string name="about">Про програму</string>
+    <string name="cancel">Скасувати</string>
+    <string name="back">Назад</string>
+    <string name="close">Закрити</string>
+    <string name="more_options">Ще</string>
+    <string name="setting_theme">Тема</string>
+    <string name="setting_accent">Колір</string>
+    <string name="setting_language">Мова</string>
+    <string name="setting_update_check">Перевіряти оновлення під час запуску</string>
+    <string name="theme_system">Системна</string>
+    <string name="theme_light">Світла</string>
+    <string name="theme_dark">Темна</string>
+    <string name="language_system">Системна</string>
+    <string name="coming_soon">Поки не готово</string>
+    <string name="tool_ping">Пінг</string>
+    <string name="tool_wifi">Аналізатор Wi‑Fi</string>
+    <string name="tool_lan">Сканер мережі</string>
+    <string name="tool_ports">Сканер портів</string>
+    <string name="tool_dns">DNS-запит</string>
+    <string name="tool_ip_calc">IP-калькулятор</string>
+    <string name="tool_traceroute">Трасування</string>
+    <string name="refresh">Оновити</string>
+    <string name="no_connection">Немає підключення</string>
+    <string name="unavailable">Недоступно</string>
+    <string name="net_cellular">Мобільна</string>
+    <string name="net_other">Інша</string>
+    <string name="row_network">Мережа</string>
+    <string name="row_local_ip">Локальна IP</string>
+    <string name="row_mask">Маска</string>
+    <string name="row_gateway">Шлюз</string>
+    <string name="row_private_dns">Приватний DNS</string>
+    <string name="row_public_ip">Зовнішня IP</string>
+    <string name="unit_ghz">ГГц</string>
+    <string name="unit_dbm">дБм</string>
+    <string name="unit_mbps">Мбіт/с</string>
+</resources>

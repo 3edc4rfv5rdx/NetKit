@@ -3,6 +3,7 @@
 > N=new feature, E=error fix, F=fine-tune, R=refactor, I=infrastructure
 
 ## Unreleased
+- F: Wi‑Fi analyzer: a dashed line marks the middle of each network's channel on the graph.
 - F: Wi‑Fi analyzer: two fingers stretch the channel graph sideways, remembered per band.
 - F: Wi‑Fi analyzer: tapped networks alone on the graph, an All networks button, channels drawn wide with sideways scroll.
 - N: Wi‑Fi analyzer: networks by band on a channel graph and in a list with signal, channel, width, security and standard.

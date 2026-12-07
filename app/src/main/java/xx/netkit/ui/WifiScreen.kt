@@ -54,6 +54,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -394,6 +395,15 @@ private fun ChannelGraph(band: WifiBand, aps: List<WifiAp>, selected: List<WifiA
                         }
                         drawPath(hill, color.copy(alpha = if (picking) 0.3f else 0.18f))
                         drawPath(hill, color, style = Stroke(width = (if (ap.connected || picking) 4 else 2).dp.toPx()))
+                        // The middle of the channel, dashed, from the foot to the top of the hill.
+                        val cx = x(ap.centerMhz.toFloat())
+                        drawLine(
+                            color,
+                            Offset(cx, bottom),
+                            Offset(cx, peak),
+                            strokeWidth = 1.5.dp.toPx(),
+                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())),
+                        )
                         val name = measurer.measure(
                             ap.ssid ?: hidden,
                             nameStyle.copy(color = color),

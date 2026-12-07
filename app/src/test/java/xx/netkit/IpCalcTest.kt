@@ -142,4 +142,55 @@ class IpCalcTest {
         assertEquals("11000000.10101000.00000001.00001010", ipv4Binary(parseIpv4("192.168.1.10")!!))
         assertEquals("00000000.00000000.00000000.00000000", ipv4Binary(0))
     }
+
+    @Test
+    fun slash24IntoSlash27() {
+        val s = ok("192.168.1.70/24")
+        assertEquals(8, s.splitCount(27))
+        val second = s.splitPart(27, 1)
+        assertEquals("192.168.1.32", longToIpv4(second.network))
+        assertEquals("192.168.1.33", longToIpv4(second.firstHost))
+        assertEquals("192.168.1.62", longToIpv4(second.lastHost))
+        assertEquals("192.168.1.63", longToIpv4(second.broadcast!!))
+        val last = s.splitPart(27, 7)
+        assertEquals("192.168.1.224", longToIpv4(last.network))
+        assertEquals("192.168.1.255", longToIpv4(last.broadcast!!))
+        // .70 is in .64-.95, the third part.
+        assertEquals(2, s.splitIndexOfAddress(27))
+    }
+
+    @Test
+    fun splitDownToSingleHosts() {
+        val s = ok("10.0.0.5/30")
+        assertEquals(4, s.splitCount(32))
+        assertEquals("10.0.0.7", longToIpv4(s.splitPart(32, 3).network))
+        // .5 is the second address of .4/30: the first /31, the second /32.
+        assertEquals(0, s.splitIndexOfAddress(31))
+        assertEquals(1, s.splitIndexOfAddress(32))
+    }
+
+    @Test
+    fun splitIsCappedSoTheCountFitsAnInt() {
+        val all = ok("0.0.0.0/0")
+        assertEquals(30, all.maxSplitPrefix)
+        assertEquals(1 shl 30, all.splitCount(30))
+        assertEquals("255.255.255.252", longToIpv4(all.splitPart(30, (1 shl 30) - 1).network))
+        assertEquals(32, ok("10.0.0.0/8").maxSplitPrefix)
+        assertEquals(32, ok("10.0.0.1/32").maxSplitPrefix)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun splitIntoAShorterPrefixRefused() {
+        ok("10.0.0.0/24").splitCount(24)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun splitPastTheCapRefused() {
+        ok("0.0.0.0/0").splitCount(31)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun splitPartOutOfRangeRefused() {
+        ok("10.0.0.0/24").splitPart(25, 2)
+    }
 }

@@ -21,6 +21,8 @@ Work in progress: the home screen and the IP calculator work, the other tools ar
   address counts, class, the kind of range (private, carrier NAT, loopback …),
   and the address and mask in binary with the network bits in colour. It opens
   on the phone's own network; /31 and /32 are counted as RFC 3021 has them.
+  Under it the subnet splits into smaller ones (− and + pick the prefix): each
+  part with its host range and broadcast, the one holding the address outlined.
 - **Settings** (⋮ menu): theme, colour, language (English, Русский,
   Українська), and the update check at launch.
 

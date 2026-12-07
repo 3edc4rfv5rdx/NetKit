@@ -1,14 +1,22 @@
 package xx.netkit.ui
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -52,48 +60,138 @@ private const val INPUT_EXAMPLES = "192.168.1.10/24, 10.0.0.1 255.0.0.0"
 @Composable
 fun IpCalcScreen(initial: String?, modifier: Modifier = Modifier) {
     var text by rememberSaveable { mutableStateOf(initial ?: FALLBACK_INPUT) }
+    // The prefix asked for; null until the user picks one. Kept apart from the
+    // input, so editing the address does not lose it, and fitted to each new subnet.
+    var requestedSplit by rememberSaveable { mutableStateOf<Int?>(null) }
     val input = remember(text) { parseIpCalcInput(text) }
+    val subnet = (input as? IpCalcInput.Ok)?.subnet
+    val splitRange = subnet?.let { it.prefix + 1..it.maxSplitPrefix }
+    val split = splitRange?.takeUnless { it.isEmpty() }?.let { range ->
+        (requestedSplit ?: range.first).coerceIn(range)
+    }
 
-    Column(
-        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+    // One lazy list for everything: the parts of a large split run to millions
+    // of rows, and only the ones on screen are ever worked out.
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        val error = (input as? IpCalcInput.Bad)?.error
-        OutlinedTextField(
-            value = text,
-            onValueChange = { text = it },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            label = { Text(stringResource(R.string.calc_input)) },
-            // Uri: digits, dots and the slash on one keyboard.
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false),
-            isError = error != null,
-            supportingText = {
-                Text(
-                    when (error) {
-                        IpCalcError.ADDRESS -> stringResource(R.string.calc_error_address)
-                        IpCalcError.MASK -> stringResource(R.string.calc_error_mask)
-                        null -> "${stringResource(R.string.calc_hint)}: $INPUT_EXAMPLES"
-                    },
-                )
-            },
-        )
+        item(key = "input") {
+            val error = (input as? IpCalcInput.Bad)?.error
+            OutlinedTextField(
+                value = text,
+                onValueChange = { text = it },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                label = { Text(stringResource(R.string.calc_input)) },
+                // Uri: digits, dots and the slash on one keyboard.
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false),
+                isError = error != null,
+                supportingText = {
+                    Text(
+                        when (error) {
+                            IpCalcError.ADDRESS -> stringResource(R.string.calc_error_address)
+                            IpCalcError.MASK -> stringResource(R.string.calc_error_mask)
+                            null -> "${stringResource(R.string.calc_hint)}: $INPUT_EXAMPLES"
+                        },
+                    )
+                },
+            )
+        }
         // A typo keeps the last good answer off the screen rather than showing a stale one.
-        if (input is IpCalcInput.Ok) SubnetCard(input.subnet)
+        if (subnet == null) return@LazyColumn
+        item(key = "subnet") { SubnetCard(subnet) }
+        if (split == null || splitRange == null) return@LazyColumn
+        item(key = "split") {
+            SplitControl(
+                subnet = subnet,
+                split = split,
+                canLess = split > splitRange.first,
+                canMore = split < splitRange.last,
+                onChange = { requestedSplit = it },
+            )
+        }
+        val own = subnet.splitIndexOfAddress(split)
+        items(count = subnet.splitCount(split), key = { "part$it" }) { index ->
+            SplitPartCard(index, subnet.splitPart(split, index), isOwn = index == own)
+        }
     }
 }
+
+/** "Split into /27", the − and + that change it, and how many parts that makes. */
+@Composable
+private fun SplitControl(subnet: Ipv4Subnet, split: Int, canLess: Boolean, canMore: Boolean, onChange: (Int) -> Unit) {
+    Column(Modifier.padding(top = 8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(R.string.calc_split),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f),
+            )
+            IconButton(onClick = { onChange(split - 1) }, enabled = canLess) {
+                Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.calc_split_less))
+            }
+            Text("/$split", style = MaterialTheme.typography.titleMedium, fontFamily = FontFamily.Monospace)
+            IconButton(onClick = { onChange(split + 1) }, enabled = canMore) {
+                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.calc_split_more))
+            }
+        }
+        InfoRow(stringResource(R.string.calc_subnets), groupDigits(subnet.splitCount(split).toLong()))
+    }
+}
+
+/** One part of the split; the one the typed address falls in is outlined. */
+@Composable
+private fun SplitPartCard(index: Int, part: Ipv4Subnet, isOwn: Boolean) {
+    val scheme = MaterialTheme.colorScheme
+    Card(
+        colors = CardDefaults.cardColors(containerColor = scheme.surfaceContainer),
+        border = if (isOwn) BorderStroke(2.dp, scheme.primary) else null,
+    ) {
+        SelectionContainer(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        groupDigits(index + 1L),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = scheme.onSurfaceVariant,
+                        modifier = Modifier.padding(end = 12.dp),
+                    )
+                    Text(
+                        "${longToIpv4(part.network)}/${part.prefix}",
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                }
+                // Full width: two addresses do not fit the value side of an InfoRow.
+                Text(
+                    "${stringResource(R.string.calc_host_range)}: ${hostRange(part)}",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                InfoRow(stringResource(R.string.calc_broadcast), part.broadcast?.let(::longToIpv4) ?: NONE)
+            }
+        }
+    }
+}
+
+/** "192.168.1.33 – 192.168.1.62", or the one address of a /32. */
+private fun hostRange(part: Ipv4Subnet): String =
+    if (part.firstHost == part.lastHost) longToIpv4(part.firstHost)
+    else "${longToIpv4(part.firstHost)} \u2013 ${longToIpv4(part.lastHost)}"
+
+/** Shown where a subnet has no such address: the broadcast of a /31 or /32. */
+private const val NONE = "\u2014"
 
 @Composable
 private fun SubnetCard(subnet: Ipv4Subnet) {
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         SelectionContainer(Modifier.padding(16.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                val none = "—"
                 InfoRow(stringResource(R.string.calc_address), longToIpv4(subnet.address))
                 InfoRow(stringResource(R.string.row_network), "${longToIpv4(subnet.network)}/${subnet.prefix}")
                 InfoRow(stringResource(R.string.row_mask), longToIpv4(subnet.mask))
                 InfoRow(stringResource(R.string.calc_wildcard), longToIpv4(subnet.wildcard))
-                InfoRow(stringResource(R.string.calc_broadcast), subnet.broadcast?.let(::longToIpv4) ?: none)
+                InfoRow(stringResource(R.string.calc_broadcast), subnet.broadcast?.let(::longToIpv4) ?: NONE)
                 InfoRow(stringResource(R.string.calc_first_host), longToIpv4(subnet.firstHost))
                 InfoRow(stringResource(R.string.calc_last_host), longToIpv4(subnet.lastHost))
                 InfoRow(stringResource(R.string.calc_hosts), groupDigits(subnet.hostCount))

@@ -60,4 +60,9 @@
     <string name="kind_reserved">Зарезервирован</string>
     <string name="kind_broadcast">Широковещательный</string>
     <string name="kind_public">Публичный</string>
+    <string name="calc_split">Разбить на</string>
+    <string name="calc_split_less">Меньше подсетей</string>
+    <string name="calc_split_more">Больше подсетей</string>
+    <string name="calc_subnets">Подсетей</string>
+    <string name="calc_host_range">Узлы</string>
 </resources>

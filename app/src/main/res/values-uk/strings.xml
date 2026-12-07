@@ -60,4 +60,9 @@
     <string name="kind_reserved">Зарезервована</string>
     <string name="kind_broadcast">Широкомовна</string>
     <string name="kind_public">Публічна</string>
+    <string name="calc_split">Розбити на</string>
+    <string name="calc_split_less">Менше підмереж</string>
+    <string name="calc_split_more">Більше підмереж</string>
+    <string name="calc_subnets">Підмереж</string>
+    <string name="calc_host_range">Вузли</string>
 </resources>

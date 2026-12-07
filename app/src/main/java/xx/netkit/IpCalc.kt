@@ -38,6 +38,36 @@ data class Ipv4Subnet(val address: Long, val prefix: Int) {
     }
 
     val kind: Ipv4Kind get() = ipv4Kind(address)
+
+    /** The longest prefix this subnet can be split into; kept so the part count fits an Int. */
+    val maxSplitPrefix: Int get() = minOf(32, prefix + MAX_SPLIT_BITS)
+
+    /** How many /[splitPrefix] subnets this one holds. */
+    fun splitCount(splitPrefix: Int): Int {
+        requireSplit(splitPrefix)
+        return 1 shl (splitPrefix - prefix)
+    }
+
+    /** The [index]-th /[splitPrefix] subnet, counted from this one's network address. */
+    fun splitPart(splitPrefix: Int, index: Int): Ipv4Subnet {
+        requireSplit(splitPrefix)
+        require(index in 0 until splitCount(splitPrefix)) { "Part $index out of range" }
+        return Ipv4Subnet(network + (index.toLong() shl (32 - splitPrefix)), splitPrefix)
+    }
+
+    /** Which /[splitPrefix] part [address] falls in. */
+    fun splitIndexOfAddress(splitPrefix: Int): Int {
+        requireSplit(splitPrefix)
+        return ((address - network) shr (32 - splitPrefix)).toInt()
+    }
+
+    private fun requireSplit(splitPrefix: Int) =
+        require(splitPrefix in prefix + 1..maxSplitPrefix) { "Cannot split /$prefix into /$splitPrefix" }
+
+    private companion object {
+        /** 2^30 parts at most: the list addresses them by Int. */
+        const val MAX_SPLIT_BITS = 30
+    }
 }
 
 /** Special-use ranges (RFC 6890 and the ones it lists), the most specific first. */

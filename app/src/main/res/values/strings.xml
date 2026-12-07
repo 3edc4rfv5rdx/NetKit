@@ -68,4 +68,9 @@
     <string name="kind_reserved">Reserved</string>
     <string name="kind_broadcast">Broadcast</string>
     <string name="kind_public">Public</string>
+    <string name="calc_split">Split into</string>
+    <string name="calc_split_less">Fewer subnets</string>
+    <string name="calc_split_more">More subnets</string>
+    <string name="calc_subnets">Subnets</string>
+    <string name="calc_host_range">Hosts</string>
 </resources>

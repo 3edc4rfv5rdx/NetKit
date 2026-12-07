@@ -163,17 +163,35 @@ fun HostRow(
             isError = isError,
             supportingText = note,
         )
-        FilledIconButton(
-            onClick = { if (running) onStop() else start() },
+        RunButton(
+            running = running,
+            onStart = start,
+            onStop = onStop,
             enabled = running || host.isNotBlank(),
-            modifier = Modifier.padding(start = 8.dp).size(56.dp),
-        ) {
-            val iconModifier = Modifier.size(32.dp)
-            if (running) {
-                Icon(Icons.Filled.Stop, stringResource(R.string.stop), iconModifier)
-            } else {
-                Icon(Icons.Filled.PlayArrow, stringResource(R.string.start), iconModifier)
-            }
+            modifier = Modifier.padding(start = 8.dp),
+        )
+    }
+}
+
+/** The round Start/Stop in the accent: every tool's main button. */
+@Composable
+fun RunButton(
+    running: Boolean,
+    onStart: () -> Unit,
+    onStop: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    FilledIconButton(
+        onClick = { if (running) onStop() else onStart() },
+        enabled = enabled,
+        modifier = modifier.size(56.dp),
+    ) {
+        val iconModifier = Modifier.size(32.dp)
+        if (running) {
+            Icon(Icons.Filled.Stop, stringResource(R.string.stop), iconModifier)
+        } else {
+            Icon(Icons.Filled.PlayArrow, stringResource(R.string.start), iconModifier)
         }
     }
 }

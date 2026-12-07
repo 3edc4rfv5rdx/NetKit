@@ -51,9 +51,9 @@ private val INTERVALS = listOf(1.0, 0.5, 0.2)
 private const val CHART_BARS = 60
 
 @Composable
-fun PingScreen(ping: PingViewModel, modifier: Modifier = Modifier) {
+fun PingScreen(ping: PingViewModel, initial: String = initialHost(), modifier: Modifier = Modifier) {
     val state by ping.state.collectAsState()
-    var host by rememberSaveable { mutableStateOf(initialHost()) }
+    var host by rememberSaveable { mutableStateOf(initial) }
     var countIndex by rememberSaveable { mutableStateOf(0) }
     var intervalIndex by rememberSaveable { mutableStateOf(0) }
     // Leaving the screen ends the run: nothing pings out of sight.

@@ -112,4 +112,10 @@
     <string name="wifi_open">Відкрита</string>
     <string name="wifi_connected">Підключено</string>
     <string name="wifi_all_networks">Усі мережі</string>
+    <string name="lan_hint">Натисніть пуск, щоб просканувати мережу</string>
+    <string name="lan_not_local">Підключіться до Wi‑Fi або Ethernet, щоб сканувати мережу</string>
+    <string name="lan_no_ipv4">У цій мережі немає IPv4-адреси</string>
+    <string name="lan_found">Знайдено</string>
+    <string name="lan_this_device">Цей пристрій</string>
+    <string name="lan_ports">Відкриті порти</string>
 </resources>

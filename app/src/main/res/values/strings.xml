@@ -120,4 +120,10 @@
     <string name="wifi_open">Open</string>
     <string name="wifi_connected">Connected</string>
     <string name="wifi_all_networks">All networks</string>
+    <string name="lan_hint">Press start to scan your network</string>
+    <string name="lan_not_local">Connect to Wi‑Fi or Ethernet to scan the network</string>
+    <string name="lan_no_ipv4">No IPv4 address on this network</string>
+    <string name="lan_found">Found</string>
+    <string name="lan_this_device">This device</string>
+    <string name="lan_ports">Open ports</string>
 </resources>

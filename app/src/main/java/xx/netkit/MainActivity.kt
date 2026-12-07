@@ -55,6 +55,8 @@ import xx.netkit.ui.MtrScreen
 import xx.netkit.ui.PingScreen
 import xx.netkit.ui.TracerouteScreen
 import xx.netkit.ui.WifiScreen
+import xx.netkit.ui.LanScreen
+import xx.netkit.ui.initialHost
 import xx.netkit.ui.NetKitTheme
 import xx.netkit.ui.SettingsScreen
 import xx.netkit.ui.WindowDark
@@ -149,16 +151,28 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun MainScreen(connection: ConnectionViewModel, onAbout: () -> Unit, onClose: () -> Unit) {
     var screen by rememberSaveable { mutableStateOf(Screen.HOME) }
-    // Every screen but the list goes back to the list; the list itself lets
-    // back leave the app as usual.
-    BackHandler(enabled = screen != Screen.HOME) { screen = Screen.HOME }
+    // A tool opened from the LAN scanner: the host it starts with, and back returns to the scan.
+    var handoffHost by rememberSaveable { mutableStateOf<String?>(null) }
+    var returnTo by rememberSaveable { mutableStateOf<Screen?>(null) }
+    val back = {
+        screen = returnTo ?: Screen.HOME
+        returnTo = null
+        handoffHost = null
+    }
+    // Every screen but the list goes back to the list (or to the scan it came
+    // from); the list itself lets back leave the app as usual.
+    BackHandler(enabled = screen != Screen.HOME, onBack = back)
 
     Scaffold(
         topBar = {
             AppTopBar(
                 screen = screen,
-                onBack = { screen = Screen.HOME },
-                onSettings = { screen = Screen.SETTINGS },
+                onBack = back,
+                onSettings = {
+                    screen = Screen.SETTINGS
+                    returnTo = null
+                    handoffHost = null
+                },
                 onAbout = onAbout,
                 onClose = onClose,
             )
@@ -170,10 +184,15 @@ private fun MainScreen(connection: ConnectionViewModel, onAbout: () -> Unit, onC
                 Screen.HOME -> HomeScreen(connection, onOpen = { screen = it })
                 Screen.SETTINGS -> SettingsScreen()
                 Screen.IP_CALC -> IpCalcScreen(initial = ownSubnet(connection))
-                Screen.PING -> PingScreen(viewModel())
-                Screen.TRACEROUTE -> TracerouteScreen(viewModel())
-                Screen.MTR -> MtrScreen(viewModel())
+                Screen.PING -> PingScreen(viewModel(), initial = handoffHost ?: initialHost())
+                Screen.TRACEROUTE -> TracerouteScreen(viewModel(), initial = handoffHost ?: initialHost())
+                Screen.MTR -> MtrScreen(viewModel(), initial = handoffHost ?: initialHost())
                 Screen.WIFI -> WifiScreen(viewModel())
+                Screen.LAN -> LanScreen(viewModel(), onOpenTool = { tool, host ->
+                    handoffHost = host
+                    returnTo = Screen.LAN
+                    screen = tool
+                })
                 else -> ComingSoonScreen()
             }
         }

@@ -6,7 +6,7 @@
 ![Kotlin](https://img.shields.io/badge/Kotlin-Compose-7F52FF?logo=kotlin&logoColor=white)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
-Work in progress: the home screen, ping, traceroute, MTR, the Wi‑Fi analyzer and the IP calculator work, the other tools are not built yet.
+Work in progress: the home screen, ping, traceroute, MTR, the Wi‑Fi analyzer, the LAN scanner and the IP calculator work, the other tools are not built yet.
 
 ## Home screen
 
@@ -45,6 +45,13 @@ Work in progress: the home screen, ping, traceroute, MTR, the Wi‑Fi analyzer a
   stretch or squeeze it; each band keeps its stretch. Scans
   every 30 seconds while open, Android's limit; needs location access and
   location turned on.
+- **LAN scanner**: the devices on your Wi‑Fi or Ethernet subnet (a subnet
+  wider than /22 is cut to the /24 around the phone). Each address gets a
+  ping and TCP connects to ports 80, 443, 22, 445, 8080 and 62078 at once, so
+  a device that ignores ping is still found; names come from mDNS, NetBIOS and
+  reverse DNS. The phone and the gateway are marked. A tap on a device opens
+  ping, traceroute or MTR on it. No MAC addresses: Android keeps the ARP table
+  from apps.
 - **IP calculator**: an address with a prefix or a mask, worked out as you
   type: network, mask, wildcard, broadcast, first and last host, host and
   address counts, class, the kind of range (private, carrier NAT, loopback …),

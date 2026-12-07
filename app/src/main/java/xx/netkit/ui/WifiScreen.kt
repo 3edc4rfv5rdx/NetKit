@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
@@ -447,7 +446,7 @@ private fun ApCard(ap: WifiAp, selected: Boolean, onClick: () -> Unit) {
                 )
                 Text(dbmText(ap.levelDbm), style = MaterialTheme.typography.titleMedium)
             }
-            if (ap.connected) ConnectedBadge()
+            if (ap.connected) AccentMark(stringResource(R.string.wifi_connected))
             val details = buildList {
                 ap.channel?.let { add("${stringResource(R.string.channel)} $it") }
                 add("${ap.widthMhz} ${stringResource(R.string.unit_mhz)}")
@@ -460,15 +459,3 @@ private fun ApCard(ap: WifiAp, selected: Boolean, onClick: () -> Unit) {
     }
 }
 
-/** The network we are on: a filled accent mark, not a tint, so it reads at a glance. */
-@Composable
-private fun ConnectedBadge() {
-    Text(
-        stringResource(R.string.wifi_connected),
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onPrimary,
-        modifier = Modifier
-            .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(6.dp))
-            .padding(horizontal = 8.dp, vertical = 2.dp),
-    )
-}

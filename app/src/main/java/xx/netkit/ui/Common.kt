@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -224,6 +225,19 @@ fun durationUnits() = DurationUnits(
 fun dbmText(dbm: Int): String {
     val number = if (dbm < 0) "\u2212${-dbm}" else dbm.toString()
     return "$number ${stringResource(R.string.unit_dbm)}"
+}
+
+/** A filled accent label, so a mark reads by its shape and not by a tint. */
+@Composable
+fun AccentMark(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onPrimary,
+        modifier = Modifier
+            .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(6.dp))
+            .padding(horizontal = 8.dp, vertical = 2.dp),
+    )
 }
 
 // ---------- Result rows ----------

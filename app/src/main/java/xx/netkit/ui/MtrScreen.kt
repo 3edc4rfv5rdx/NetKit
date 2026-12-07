@@ -34,9 +34,9 @@ import xx.netkit.formatRtt
 import xx.netkit.shownHops
 
 @Composable
-fun MtrScreen(mtr: MtrViewModel, modifier: Modifier = Modifier) {
+fun MtrScreen(mtr: MtrViewModel, initial: String = initialHost(), modifier: Modifier = Modifier) {
     val state by mtr.state.collectAsState()
-    var host by rememberSaveable { mutableStateOf(initialHost()) }
+    var host by rememberSaveable { mutableStateOf(initial) }
     // Leaving the screen ends the run: nothing probes out of sight.
     DisposableEffect(mtr) { onDispose { mtr.stop() } }
     val hops = remember(state.hops) { shownHops(state.hops) }

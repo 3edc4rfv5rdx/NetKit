@@ -40,9 +40,9 @@ import xx.netkit.formatRtt
 import xx.netkit.shownHops
 
 @Composable
-fun TracerouteScreen(trace: TracerouteViewModel, modifier: Modifier = Modifier) {
+fun TracerouteScreen(trace: TracerouteViewModel, initial: String = initialHost(), modifier: Modifier = Modifier) {
     val state by trace.state.collectAsState()
-    var host by rememberSaveable { mutableStateOf(initialHost()) }
+    var host by rememberSaveable { mutableStateOf(initial) }
     // Leaving the screen ends the run: nothing probes out of sight.
     DisposableEffect(trace) { onDispose { trace.stop() } }
     val hops = remember(state.hops) { shownHops(state.hops) }

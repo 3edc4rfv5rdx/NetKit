@@ -3,6 +3,7 @@
 > N=new feature, E=error fix, F=fine-tune, R=refactor, I=infrastructure
 
 ## Unreleased
+- N: LAN scanner: devices on the subnet by ping and TCP, named by mDNS, NetBIOS and reverse DNS; a tap opens ping, traceroute or MTR on one.
 - F: Wi‑Fi analyzer: a dashed line marks the middle of each network's channel on the graph.
 - F: Wi‑Fi analyzer: two fingers stretch the channel graph sideways, remembered per band.
 - F: Wi‑Fi analyzer: tapped networks alone on the graph, an All networks button, channels drawn wide with sideways scroll.

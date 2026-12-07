@@ -35,7 +35,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import xx.netkit.ConnectionInfo
@@ -104,25 +103,6 @@ private fun ConnectionRows(info: ConnectionInfo) {
     info.gateway?.let { InfoRow(stringResource(R.string.row_gateway), it) }
     if (info.dns.isNotEmpty()) InfoRow(stringResource(R.string.row_dns), info.dns.joinToString("\n"))
     info.privateDns?.let { InfoRow(stringResource(R.string.row_private_dns), it) }
-}
-
-@Composable
-private fun InfoRow(label: String, value: String) {
-    Row {
-        Text(
-            label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(0.4f),
-        )
-        Text(
-            value,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.SemiBold,
-            textAlign = TextAlign.End,
-            modifier = Modifier.weight(0.6f),
-        )
-    }
 }
 
 /** The card's heading: the kind of network, with the Wi-Fi name when the system gives it. */

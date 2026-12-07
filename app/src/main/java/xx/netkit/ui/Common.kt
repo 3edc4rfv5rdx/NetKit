@@ -27,6 +27,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import xx.netkit.ACCENT_COUNT
 import xx.netkit.R
@@ -93,6 +95,28 @@ fun NetKitTheme(themeMode: ThemeMode, accentIndex: Int, content: @Composable () 
         onPrimary = Color.White,
     )
     MaterialTheme(colorScheme = scheme, content = content)
+}
+
+// ---------- Result rows ----------
+
+/** A label on the left, its value in bold on the right; the tools' result lines. */
+@Composable
+fun InfoRow(label: String, value: String) {
+    Row {
+        Text(
+            label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(0.4f),
+        )
+        Text(
+            value,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.End,
+            modifier = Modifier.weight(0.6f),
+        )
+    }
 }
 
 // ---------- Dialog pieces ----------

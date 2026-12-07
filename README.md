@@ -6,7 +6,7 @@
 ![Kotlin](https://img.shields.io/badge/Kotlin-Compose-7F52FF?logo=kotlin&logoColor=white)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
-Work in progress: the home screen works, the tools behind its tiles are not built yet.
+Work in progress: the home screen and the IP calculator work, the other tools are not built yet.
 
 ## Home screen
 
@@ -16,6 +16,11 @@ Work in progress: the home screen works, the tools behind its tiles are not buil
   and on the refresh button. A long press selects an address to copy.
 - **Tools**: Ping, Traceroute, MTR, Wi‑Fi analyzer, LAN scanner, port scanner,
   DNS lookup and IP calculator, as tiles under the connection.
+- **IP calculator**: an address with a prefix or a mask, worked out as you
+  type: network, mask, wildcard, broadcast, first and last host, host and
+  address counts, class, the kind of range (private, carrier NAT, loopback …),
+  and the address and mask in binary with the network bits in colour. It opens
+  on the phone's own network; /31 and /32 are counted as RFC 3021 has them.
 - **Settings** (⋮ menu): theme, colour, language (English, Русский,
   Українська), and the update check at launch.
 

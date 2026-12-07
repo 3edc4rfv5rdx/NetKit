@@ -49,6 +49,7 @@ import dev.updater.Updater
 import dev.updater.UpdaterConfig
 import xx.netkit.ui.ComingSoonScreen
 import xx.netkit.ui.HomeScreen
+import xx.netkit.ui.IpCalcScreen
 import xx.netkit.ui.NetKitTheme
 import xx.netkit.ui.SettingsScreen
 import xx.netkit.ui.WindowDark
@@ -163,11 +164,16 @@ private fun MainScreen(connection: ConnectionViewModel, onAbout: () -> Unit, onC
             when (screen) {
                 Screen.HOME -> HomeScreen(connection, onOpen = { screen = it })
                 Screen.SETTINGS -> SettingsScreen()
+                Screen.IP_CALC -> IpCalcScreen(initial = ownSubnet(connection))
                 else -> ComingSoonScreen()
             }
         }
     }
 }
+
+/** The phone's first IPv4 address with its prefix, "192.168.1.5/24", or null with none. */
+private fun ownSubnet(connection: ConnectionViewModel): String? =
+    connection.state.value.info?.ipv4?.firstOrNull()?.let { (address, prefix) -> "$address/$prefix" }
 
 /**
  * On the list: the X that closes the app, the app's name, and the ⋮ menu.

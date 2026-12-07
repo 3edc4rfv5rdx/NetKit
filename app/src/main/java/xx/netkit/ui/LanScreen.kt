@@ -16,7 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DesktopWindows
 import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material.icons.filled.LaptopMac
-import androidx.compose.material.icons.filled.PhoneAndroid
+import androidx.compose.material.icons.filled.Android
 import androidx.compose.material.icons.filled.PhoneIphone
 import androidx.compose.material.icons.filled.Print
 import androidx.compose.material.icons.filled.Router
@@ -39,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -130,7 +131,7 @@ private fun DeviceCard(device: LanDevice, onOpenTool: (Screen, String) -> Unit) 
                     Icon(
                         deviceIcon(device.kind),
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = deviceColor(device.kind) ?: MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(end = 12.dp).size(32.dp),
                     )
                     Text(
@@ -181,7 +182,8 @@ private fun DeviceCard(device: LanDevice, onOpenTool: (Screen, String) -> Unit) 
 
 private fun deviceIcon(kind: DeviceKind): ImageVector = when (kind) {
     DeviceKind.ROUTER -> Icons.Filled.Router
-    DeviceKind.ANDROID -> Icons.Filled.PhoneAndroid
+    // The robot, not a phone: the two phone outlines differ by a few pixels.
+    DeviceKind.ANDROID -> Icons.Filled.Android
     DeviceKind.APPLE_MOBILE -> Icons.Filled.PhoneIphone
     DeviceKind.MAC -> Icons.Filled.LaptopMac
     DeviceKind.WINDOWS -> Icons.Filled.DesktopWindows
@@ -189,4 +191,17 @@ private fun deviceIcon(kind: DeviceKind): ImageVector = when (kind) {
     DeviceKind.PRINTER -> Icons.Filled.Print
     DeviceKind.TV -> Icons.Filled.Tv
     DeviceKind.UNKNOWN -> Icons.Filled.Devices
+}
+
+/** One colour per kind, so kinds tell apart at a glance; null for unknown, drawn in the text colour. */
+private fun deviceColor(kind: DeviceKind): Color? = when (kind) {
+    DeviceKind.ROUTER -> Color(0xFFF57C00)
+    DeviceKind.ANDROID -> Color(0xFF2E9E5B)
+    DeviceKind.APPLE_MOBILE -> Color(0xFFE91E63)
+    DeviceKind.MAC -> Color(0xFF8E24AA)
+    DeviceKind.WINDOWS -> Color(0xFF0078D4)
+    DeviceKind.LINUX -> Color(0xFF00897B)
+    DeviceKind.PRINTER -> Color(0xFF6D4C41)
+    DeviceKind.TV -> Color(0xFFD32F2F)
+    DeviceKind.UNKNOWN -> null
 }

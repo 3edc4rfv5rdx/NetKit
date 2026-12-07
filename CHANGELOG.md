@@ -3,6 +3,7 @@
 > N=new feature, E=error fix, F=fine-tune, R=refactor, I=infrastructure
 
 ## Unreleased
+- F: LAN scanner: device icons in a colour per kind; Android shown as the robot.
 - F: Ping: jitter on its own full-width line instead of wrapping into three.
 - F: LAN scanner: back from a tool returns to the same place in the list.
 - F: LAN scanner: the device menu is tinted with the accent.

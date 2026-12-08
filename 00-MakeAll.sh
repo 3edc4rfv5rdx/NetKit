@@ -65,6 +65,7 @@ else
     echo "Done: APK built, installed on both, linked into OUT"
 fi
 
+date
 pause 3
 
 # Only a step that tried and failed makes the run itself a failure.

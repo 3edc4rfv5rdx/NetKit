@@ -3,6 +3,7 @@
 > N=new feature, E=error fix, F=fine-tune, R=refactor, I=infrastructure
 
 ## Unreleased
+- I: The full build prints the time it finished.
 - F: Text fields: the X leaves the cursor in the field, and a tool opens with the cursor in its field, keyboard down.
 - N: DNS lookup: every record type of a domain or the PTR of an address, from the network's resolver, 1.1.1.1 or 8.8.8.8.
 - F: Leaving ping, traceroute, MTR or the port scanner clears its results; the LAN scanner keeps its list.

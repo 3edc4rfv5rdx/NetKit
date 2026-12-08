@@ -126,4 +126,11 @@
     <string name="lan_found">Found</string>
     <string name="lan_this_device">This device</string>
     <string name="lan_ports">Open ports</string>
+    <string name="ports_common">Common</string>
+    <string name="ports_all">All</string>
+    <string name="ports_custom">Custom</string>
+    <string name="ports_list">Ports</string>
+    <string name="ports_list_invalid">Not a list of ports</string>
+    <string name="ports_open">Open</string>
+    <string name="ports_closed">Closed</string>
 </resources>

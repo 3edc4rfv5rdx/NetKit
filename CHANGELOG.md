@@ -3,6 +3,8 @@
 > N=new feature, E=error fix, F=fine-tune, R=refactor, I=infrastructure
 
 ## Unreleased
+- F: Leaving ping, traceroute, MTR or the port scanner clears its results; the LAN scanner keeps its list.
+- N: Port scanner: common ports, 1–1024, all or a typed list, with open ports named by service; the LAN scanner hands a device to it.
 - F: LAN scanner: device icons in a colour per kind; Android shown as the robot.
 - F: Ping: jitter on its own full-width line instead of wrapping into three.
 - F: LAN scanner: back from a tool returns to the same place in the list.

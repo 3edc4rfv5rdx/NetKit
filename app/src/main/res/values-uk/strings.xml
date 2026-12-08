@@ -118,4 +118,11 @@
     <string name="lan_found">Знайдено</string>
     <string name="lan_this_device">Цей пристрій</string>
     <string name="lan_ports">Відкриті порти</string>
+    <string name="ports_common">Часті</string>
+    <string name="ports_all">Усі</string>
+    <string name="ports_custom">Свої</string>
+    <string name="ports_list">Порти</string>
+    <string name="ports_list_invalid">Це не список портів</string>
+    <string name="ports_open">Відкриті</string>
+    <string name="ports_closed">Закриті</string>
 </resources>

@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,8 +36,7 @@ import xx.netkit.shownHops
 fun MtrScreen(mtr: MtrViewModel, initial: String = initialHost(), modifier: Modifier = Modifier) {
     val state by mtr.state.collectAsState()
     var host by rememberSaveable { mutableStateOf(initial) }
-    // Leaving the screen ends the run: nothing probes out of sight.
-    DisposableEffect(mtr) { onDispose { mtr.stop() } }
+    LeaveEffect(stop = mtr::stop, clear = mtr::clear)
     val hops = remember(state.hops) { shownHops(state.hops) }
 
     LazyColumn(

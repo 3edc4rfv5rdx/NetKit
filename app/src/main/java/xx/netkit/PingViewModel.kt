@@ -63,6 +63,13 @@ class PingViewModel(app: Application) : AndroidViewModel(app) {
         job = null
     }
 
+    /** Stops the run and drops what it found: the screen opens empty next time. */
+    fun clear() {
+        stop()
+        // The run's own last write lands on this empty state and keeps it empty.
+        _state.value = PingState()
+    }
+
     private suspend fun ping(target: String, count: Int?, intervalSeconds: Double) {
         val address = withContext(Dispatchers.IO) { resolveHost(target) }
         if (address == null) {

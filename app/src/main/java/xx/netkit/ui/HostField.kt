@@ -10,7 +10,9 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -137,6 +139,7 @@ fun initialHost(): String = AppSettings.hostHistory.value.firstOrNull() ?: AppSe
 /**
  * The top of every probing tool: the host field and the round Start/Stop in
  * the accent beside it, as tall as the field so it reads as the screen's main button.
+ * [canStart] false holds the start back while the tool's other input is not usable.
  */
 @Composable
 fun HostRow(
@@ -147,11 +150,15 @@ fun HostRow(
     onStop: () -> Unit,
     note: String?,
     isError: Boolean,
+    canStart: Boolean = true,
 ) {
     val focus = LocalFocusManager.current
     val start = {
-        focus.clearFocus()
-        onStart()
+        // The keyboard's Go starts too, so the check is here and not only on the button.
+        if (canStart) {
+            focus.clearFocus()
+            onStart()
+        }
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
         HostField(
@@ -167,7 +174,7 @@ fun HostRow(
             running = running,
             onStart = start,
             onStop = onStop,
-            enabled = running || host.isNotBlank(),
+            enabled = running || (host.isNotBlank() && canStart),
             modifier = Modifier.padding(start = 8.dp),
         )
     }
@@ -228,5 +235,18 @@ fun ResolveNamesRow(enabled: Boolean) {
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.padding(start = 12.dp),
         )
+    }
+}
+
+/**
+ * Leaving a probing tool ends its run and drops its results, so it opens empty
+ * next time. The phone turning or changing language recreates the screen
+ * without the user leaving it: then the run only stops, and what it found stays.
+ */
+@Composable
+fun LeaveEffect(stop: () -> Unit, clear: () -> Unit) {
+    val activity = LocalActivity.current
+    DisposableEffect(Unit) {
+        onDispose { if (activity?.isChangingConfigurations == true) stop() else clear() }
     }
 }

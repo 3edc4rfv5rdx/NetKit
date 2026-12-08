@@ -53,6 +53,7 @@ import xx.netkit.ui.HomeScreen
 import xx.netkit.ui.IpCalcScreen
 import xx.netkit.ui.MtrScreen
 import xx.netkit.ui.PingScreen
+import xx.netkit.ui.PortScanScreen
 import xx.netkit.ui.TracerouteScreen
 import xx.netkit.ui.WifiScreen
 import xx.netkit.ui.LanScreen
@@ -187,6 +188,7 @@ private fun MainScreen(connection: ConnectionViewModel, onAbout: () -> Unit, onC
                 Screen.PING -> PingScreen(viewModel(), initial = handoffHost ?: initialHost())
                 Screen.TRACEROUTE -> TracerouteScreen(viewModel(), initial = handoffHost ?: initialHost())
                 Screen.MTR -> MtrScreen(viewModel(), initial = handoffHost ?: initialHost())
+                Screen.PORTS -> PortScanScreen(viewModel(), initial = handoffHost ?: initialHost())
                 Screen.WIFI -> WifiScreen(viewModel())
                 Screen.LAN -> LanScreen(viewModel(), onOpenTool = { tool, host ->
                     handoffHost = host

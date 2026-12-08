@@ -27,7 +27,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -54,7 +53,7 @@ import xx.netkit.Screen
 import xx.netkit.formatRtt
 
 /** The tools a found device can be handed to, by tap. */
-private val HANDOFF_TOOLS = listOf(Screen.PING, Screen.TRACEROUTE, Screen.MTR)
+private val HANDOFF_TOOLS = listOf(Screen.PING, Screen.TRACEROUTE, Screen.MTR, Screen.PORTS)
 
 @Composable
 fun LanScreen(lan: LanViewModel, onOpenTool: (Screen, String) -> Unit, modifier: Modifier = Modifier) {
@@ -99,17 +98,7 @@ fun LanScreen(lan: LanViewModel, onOpenTool: (Screen, String) -> Unit, modifier:
             }
         }
         if (state.running && state.total > 0) {
-            item(key = "progress") {
-                val fraction = state.done.toFloat() / state.total
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    LinearProgressIndicator(progress = { fraction }, modifier = Modifier.weight(1f))
-                    Text(
-                        "${(fraction * 100).toInt()} %",
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(start = 12.dp),
-                    )
-                }
-            }
+            item(key = "progress") { ProgressRow(state.done, state.total) }
         }
         items(state.devices, key = { it.value }) { device ->
             DeviceCard(device, onOpenTool)

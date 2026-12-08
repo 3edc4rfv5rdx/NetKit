@@ -62,6 +62,13 @@ class TracerouteViewModel(app: Application) : AndroidViewModel(app) {
         job = null
     }
 
+    /** Stops the run and drops what it found: the screen opens empty next time. */
+    fun clear() {
+        stop()
+        // The run's own last write lands on this empty state and keeps it empty.
+        _state.value = TraceState()
+    }
+
     private suspend fun trace(target: String) {
         val address = withContext(Dispatchers.IO) { resolveHost(target) }
         if (address == null) {

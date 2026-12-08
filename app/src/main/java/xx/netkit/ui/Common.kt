@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
@@ -262,6 +263,20 @@ fun InfoRow(label: String, value: String) {
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.End,
             modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+/** A run's progress: the bar, and the percent done beside it. */
+@Composable
+fun ProgressRow(done: Int, total: Int) {
+    val fraction = if (total > 0) done.toFloat() / total else 0f
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        LinearProgressIndicator(progress = { fraction }, modifier = Modifier.weight(1f))
+        Text(
+            "${(fraction * 100).toInt()} %",
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(start = 12.dp),
         )
     }
 }

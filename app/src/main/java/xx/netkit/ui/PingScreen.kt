@@ -17,7 +17,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,8 +55,7 @@ fun PingScreen(ping: PingViewModel, initial: String = initialHost(), modifier: M
     var host by rememberSaveable { mutableStateOf(initial) }
     var countIndex by rememberSaveable { mutableStateOf(0) }
     var intervalIndex by rememberSaveable { mutableStateOf(0) }
-    // Leaving the screen ends the run: nothing pings out of sight.
-    DisposableEffect(ping) { onDispose { ping.stop() } }
+    LeaveEffect(stop = ping::stop, clear = ping::clear)
 
     val start = { ping.start(host, COUNTS[countIndex], INTERVALS[intervalIndex]) }
     // Newest on top, so the latest probe is in view without scrolling.

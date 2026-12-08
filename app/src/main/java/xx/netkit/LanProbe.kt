@@ -26,8 +26,10 @@ private const val NETBIOS_PORT = 137
  * Blocking connects: many at once, more than Dispatchers.IO's usual 64, since
  * each one mostly waits out its timeout.
  */
+const val CONNECT_PARALLEL = 256
+
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-private val connectDispatcher = Dispatchers.IO.limitedParallelism(256)
+private val connectDispatcher = Dispatchers.IO.limitedParallelism(CONNECT_PARALLEL)
 
 /** What a TCP connect told about a host. */
 sealed interface TcpAnswer {
@@ -37,19 +39,20 @@ sealed interface TcpAnswer {
     data object Silent : TcpAnswer
 }
 
-suspend fun tcpProbe(address: InetAddress, port: Int): TcpAnswer = withContext(connectDispatcher) {
-    val started = System.nanoTime()
-    fun elapsed() = (System.nanoTime() - started) / 1_000_000.0
-    try {
-        Socket().use { it.connect(InetSocketAddress(address, port), TCP_TIMEOUT_MS) }
-        TcpAnswer.Open(elapsed())
-    } catch (e: ConnectException) {
-        // Refused comes back from the host; unreachable, from the phone's own failed lookup of it.
-        if (e.message?.contains("ECONNREFUSED") == true) TcpAnswer.Closed(elapsed()) else TcpAnswer.Silent
-    } catch (_: IOException) {
-        TcpAnswer.Silent
+suspend fun tcpProbe(address: InetAddress, port: Int, timeoutMs: Int = TCP_TIMEOUT_MS): TcpAnswer =
+    withContext(connectDispatcher) {
+        val started = System.nanoTime()
+        fun elapsed() = (System.nanoTime() - started) / 1_000_000.0
+        try {
+            Socket().use { it.connect(InetSocketAddress(address, port), timeoutMs) }
+            TcpAnswer.Open(elapsed())
+        } catch (e: ConnectException) {
+            // Refused comes back from the host; unreachable, from the phone's own failed lookup of it.
+            if (e.message?.contains("ECONNREFUSED") == true) TcpAnswer.Closed(elapsed()) else TcpAnswer.Silent
+        } catch (_: IOException) {
+            TcpAnswer.Silent
+        }
     }
-}
 
 /** One ping: its reply, or null with none. */
 suspend fun pingOnce(address: InetAddress): PingLine.Reply? =

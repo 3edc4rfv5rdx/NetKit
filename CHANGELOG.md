@@ -3,6 +3,7 @@
 > N=new feature, E=error fix, F=fine-tune, R=refactor, I=infrastructure
 
 ## Unreleased
+## v0.1.30 (2026-12-08)
 - I: README rewritten short, covering every tool.
 - F: LAN scanner: device icon colours lifted on the dark theme so indigo and brown stay visible.
 - N: LAN scanner: found devices are asked for their model over UPnP or their web page, more ports are tried on them, and NAS and camera kinds are told apart.

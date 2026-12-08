@@ -2,6 +2,7 @@ package xx.netkit
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayOutputStream
 
@@ -121,11 +122,63 @@ class LanTest {
         assertEquals(DeviceKind.TV, kind(mdns = "Living-Room-TV.local"))
         assertEquals(DeviceKind.ANDROID, kind(dns = "Galaxy-S23.lan"))
         assertEquals(DeviceKind.WINDOWS, kind(netbios = "DESKTOP-1", ttl = 128))
-        assertEquals(DeviceKind.LINUX, kind(netbios = "NAS"))
+        assertEquals(DeviceKind.NAS, kind(netbios = "NAS"))
+        assertEquals(DeviceKind.LINUX, kind(netbios = "HOMESERVER"))
         assertEquals(DeviceKind.LINUX, kind(ports = listOf(22)))
         assertEquals(DeviceKind.ROUTER, kind(ttl = 255))
         assertEquals(DeviceKind.UNKNOWN, kind())
         // A word merely containing a short keyword does not count: "machine" is not a Mac, "tvorog" not a TV.
         assertEquals(DeviceKind.UNKNOWN, kind(dns = "machine.tvorog.lan"))
+    }
+
+    @Test
+    fun kindsFromPortsAndDescriptions() {
+        fun kind(ports: List<Int> = emptyList(), described: List<String> = emptyList(), ttl: Int? = 64) =
+            deviceKind(LanNameSet(), ports, ttl, isGateway = false, isSelf = false, described = described)
+        assertEquals(DeviceKind.PRINTER, kind(ports = listOf(80, 9100)))
+        assertEquals(DeviceKind.TV, kind(ports = listOf(8008, 8009)))
+        assertEquals(DeviceKind.WINDOWS, kind(ports = listOf(445, 3389), ttl = 64))
+        assertEquals(DeviceKind.MAC, kind(ports = listOf(548)))
+        assertEquals(DeviceKind.CAMERA, kind(ports = listOf(80, 554)))
+        assertEquals(DeviceKind.CAMERA, kind(described = listOf("Hikvision", "DS-2CD2043G2-I")))
+        assertEquals(DeviceKind.NAS, kind(ports = listOf(548, 5000), described = listOf("Synology", "DS920+")))
+        assertEquals(DeviceKind.TV, kind(described = listOf("urn:schemas-upnp-org:device:MediaRenderer:1")))
+        assertEquals(DeviceKind.ROUTER, kind(described = listOf("urn:schemas-upnp-org:device:InternetGatewayDevice:1")))
+    }
+
+    @Test
+    fun ssdp() {
+        val search = String(ssdpSearch(2), Charsets.US_ASCII)
+        assertTrue(search.startsWith("M-SEARCH * HTTP/1.1\r\n"))
+        assertTrue("MX: 2\r\n" in search && search.endsWith("\r\n\r\n"))
+        val answer = "HTTP/1.1 200 OK\r\nCACHE-CONTROL: max-age=1800\r\nLocation: http://192.168.1.1:1900/rootDesc.xml\r\nST: upnp:rootdevice\r\n"
+        assertEquals("http://192.168.1.1:1900/rootDesc.xml", ssdpLocation(answer))
+        assertNull(ssdpLocation("HTTP/1.1 200 OK\r\nST: x\r\n"))
+        assertNull(ssdpLocation("LOCATION: https://192.168.1.1/x.xml"))
+    }
+
+    @Test
+    fun upnpAndTitle() {
+        val xml = """
+            <root><device>
+              <deviceType>urn:schemas-upnp-org:device:MediaServer:1</deviceType>
+              <friendlyName>DiskStation</friendlyName>
+              <manufacturer>Synology</manufacturer>
+              <modelName>DS920+</modelName>
+              <modelNumber>DS920+</modelNumber>
+              <deviceList><device><friendlyName>Inner</friendlyName></device></deviceList>
+            </device></root>
+        """.trimIndent()
+        val info = parseUpnp(xml)!!
+        assertEquals("DiskStation", info.friendlyName)
+        assertEquals("Synology DS920+", deviceModel(info, null))
+        // A model name that holds the maker stands alone.
+        assertEquals("Samsung TV Q60", deviceModel(UpnpInfo(manufacturer = "Samsung", modelName = "Samsung TV Q60"), null))
+        assertEquals("Router", deviceModel(null, "Router"))
+        assertNull(parseUpnp("<html></html>"))
+        assertEquals("AT&T Box <1>", htmlTitle("<html><head><TITLE lang=en>\n  AT&amp;T   Box &lt;1&gt;\n</TITLE>"))
+        assertEquals("A", cleanMarkupText("&#65;"))
+        assertEquals("x", cleanMarkupText("x&#99999999;"))
+        assertNull(htmlTitle("<title> </title>"))
     }
 }

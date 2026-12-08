@@ -3,6 +3,7 @@ package xx.netkit
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -97,6 +98,8 @@ class LanViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private suspend fun sweep(range: LongRange, own: Long, gateway: Long?) = coroutineScope {
+        // One search for the whole network, alongside the sweep; devices found early wait for it.
+        val ssdp = async { ssdpLocations(SSDP_WAIT_MS) }
         val permits = Semaphore(PARALLEL_HOSTS)
         for (value in range) {
             if (value == own) {
@@ -111,20 +114,49 @@ class LanViewModel(app: Application) : AndroidViewModel(app) {
                         devices = found?.let { withDevice(state.devices, it) } ?: state.devices,
                     )
                 }
-                // Names come after the device is on the list: they take up to a second more.
-                if (found != null) {
-                    // A literal: no lookup, no blocking.
-                    val names = lanNamesOf(InetAddress.getByName(found.address))
-                    val named = found.copy(
-                        names = lanNames(names.mdns, names.netbios, names.dns),
-                        kind = deviceKind(names, found.openPorts, found.ttl, found.isGateway, isSelf = false),
-                    )
-                    if (named != found) {
-                        _state.update { state -> state.copy(devices = withDevice(state.devices, named)) }
-                    }
-                }
+                if (found != null) describe(found, ssdp)
             }
         }
+    }
+
+    /**
+     * What a found device tells of itself, after it is on the list: its names
+     * first (up to a second), then its other ports, its UPnP description, and
+     * its web page's title when UPnP said nothing (a few seconds more).
+     */
+    private suspend fun describe(found: LanDevice, ssdp: Deferred<Map<String, String>>) = coroutineScope {
+        // A literal: no lookup, no blocking.
+        val address = InetAddress.getByName(found.address)
+        val extra = async { openExtraPorts(address) }
+        val upnp = async { ssdp.await()[found.address]?.let { httpText(it) }?.let(::parseUpnp) }
+        val names = lanNamesOf(address)
+        fun publish(device: LanDevice) {
+            _state.update { state -> state.copy(devices = withDevice(state.devices, device)) }
+        }
+        val named = found.copy(
+            names = lanNames(names.mdns, names.netbios, names.dns),
+            kind = deviceKind(names, found.openPorts, found.ttl, found.isGateway, isSelf = false),
+        )
+        if (named != found) publish(named)
+
+        val info = upnp.await()
+        val page = if (info?.manufacturer == null && info?.modelName == null) pageTitle(found) else null
+        val ports = (found.openPorts + extra.await()).distinct().sorted()
+        val described = listOfNotNull(info?.manufacturer, info?.modelName, info?.deviceType, info?.friendlyName, page)
+        val full = named.copy(
+            names = lanNames(names.mdns, names.netbios, names.dns, info?.friendlyName),
+            openPorts = ports,
+            model = deviceModel(info, page),
+            kind = deviceKind(names, ports, found.ttl, found.isGateway, isSelf = false, described = described),
+        )
+        if (full != named) publish(full)
+    }
+
+    /** The title of the device's own web page, on whichever of its web ports is open. */
+    private suspend fun pageTitle(device: LanDevice): String? {
+        val port = WEB_PORTS.firstOrNull { it in device.openPorts } ?: return null
+        val suffix = if (port == 80) "" else ":$port"
+        return httpText("http://${device.address}$suffix/")?.let(::htmlTitle)
     }
 
     /** Ping and every TCP port at once; null when nothing at [value] answered. */
@@ -164,5 +196,9 @@ class LanViewModel(app: Application) : AndroidViewModel(app) {
 
     private companion object {
         const val PARALLEL_HOSTS = 32
+        /** How long UPnP devices get to answer the search: they wait up to MX seconds at random. */
+        const val SSDP_WAIT_MS = 3000L
+        /** Plain-HTTP ports a device's web page is looked for on, in this order. */
+        val WEB_PORTS = listOf(80, 8080)
     }
 }

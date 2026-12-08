@@ -20,8 +20,10 @@ import androidx.compose.material.icons.filled.Android
 import androidx.compose.material.icons.filled.PhoneIphone
 import androidx.compose.material.icons.filled.Print
 import androidx.compose.material.icons.filled.Router
+import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.Tv
+import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -40,9 +42,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import xx.netkit.DeviceKind
 import xx.netkit.LanBlocker
@@ -120,7 +125,8 @@ private fun DeviceCard(device: LanDevice, onOpenTool: (Screen, String) -> Unit) 
                     Icon(
                         deviceIcon(device.kind),
                         contentDescription = null,
-                        tint = deviceColor(device.kind) ?: MaterialTheme.colorScheme.onSurface,
+                        tint = deviceColor(device.kind)?.let { readableOn(it, MaterialTheme.colorScheme.surfaceContainer) }
+                            ?: MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(end = 12.dp).size(32.dp),
                     )
                     Text(
@@ -141,6 +147,7 @@ private fun DeviceCard(device: LanDevice, onOpenTool: (Screen, String) -> Unit) 
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { marks.forEach { AccentMark(it) } }
                 }
                 device.names.forEach { Text(it, style = MaterialTheme.typography.bodyLarge) }
+                device.model?.let { Text(it, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold) }
                 if (device.openPorts.isNotEmpty()) {
                     Text(
                         "${stringResource(R.string.lan_ports)}: ${device.openPorts.joinToString(", ")}",
@@ -179,8 +186,20 @@ private fun deviceIcon(kind: DeviceKind): ImageVector = when (kind) {
     DeviceKind.LINUX -> Icons.Filled.Terminal
     DeviceKind.PRINTER -> Icons.Filled.Print
     DeviceKind.TV -> Icons.Filled.Tv
+    DeviceKind.NAS -> Icons.Filled.Storage
+    DeviceKind.CAMERA -> Icons.Filled.Videocam
     DeviceKind.UNKNOWN -> Icons.Filled.Devices
 }
+
+/** How far a kind's colour is lifted toward white on a dark card. */
+private const val DARK_LIFT = 0.4f
+
+/**
+ * [color] as it reads on [background]: on a dark card the deep ones (indigo,
+ * brown) are lifted toward white, keeping their hue, so they do not sink into it.
+ */
+private fun readableOn(color: Color, background: Color): Color =
+    if (background.luminance() < 0.5f) lerp(color, Color.White, DARK_LIFT) else color
 
 /** One colour per kind, so kinds tell apart at a glance; null for unknown, drawn in the text colour. */
 private fun deviceColor(kind: DeviceKind): Color? = when (kind) {
@@ -192,5 +211,7 @@ private fun deviceColor(kind: DeviceKind): Color? = when (kind) {
     DeviceKind.LINUX -> Color(0xFF00897B)
     DeviceKind.PRINTER -> Color(0xFF6D4C41)
     DeviceKind.TV -> Color(0xFFD32F2F)
+    DeviceKind.NAS -> Color(0xFF546E7A)
+    DeviceKind.CAMERA -> Color(0xFF3949AB)
     DeviceKind.UNKNOWN -> null
 }

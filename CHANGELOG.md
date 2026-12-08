@@ -3,6 +3,8 @@
 > N=new feature, E=error fix, F=fine-tune, R=refactor, I=infrastructure
 
 ## Unreleased
+- F: LAN scanner: device icon colours lifted on the dark theme so indigo and brown stay visible.
+- N: LAN scanner: found devices are asked for their model over UPnP or their web page, more ports are tried on them, and NAS and camera kinds are told apart.
 - N: HTTP/SSL check: each redirect with status, time and server, and the final host's certificate with its dates and trust.
 - N: Whois beside DNS lookup on the DNS/Whois screen: referrals followed from IANA, main fields above the full reply.
 - N: Wake-on-LAN: a magic packet to a MAC on the local network; machines sent to are kept for a tap.

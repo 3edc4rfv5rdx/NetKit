@@ -3,6 +3,7 @@
 > N=new feature, E=error fix, F=fine-tune, R=refactor, I=infrastructure
 
 ## Unreleased
+- N: HTTP/SSL check: each redirect with status, time and server, and the final host's certificate with its dates and trust.
 - N: Whois beside DNS lookup on the DNS/Whois screen: referrals followed from IANA, main fields above the full reply.
 - N: Wake-on-LAN: a magic packet to a MAC on the local network; machines sent to are kept for a tap.
 - F: LAN scanner: a device can be handed to DNS lookup for its name.

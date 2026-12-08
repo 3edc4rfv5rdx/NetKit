@@ -149,4 +149,22 @@
     <string name="whois_organization">Организация</string>
     <string name="whois_country">Страна</string>
     <string name="whois_not_found">Не зарегистрирован</string>
+    <string name="http_bad_url">Это не веб-адрес</string>
+    <string name="http_loop">Петля перенаправлений</string>
+    <string name="http_too_many">Слишком много перенаправлений</string>
+    <string name="http_certificate">Сертификат</string>
+    <string name="http_subject">Кому выдан</string>
+    <string name="http_names">Имена</string>
+    <string name="http_issuer">Кем выдан</string>
+    <string name="http_valid_from">Действует с</string>
+    <string name="http_valid_until">Действует до</string>
+    <string name="http_protocol">Протокол</string>
+    <string name="http_cipher">Шифр</string>
+    <string name="http_trusted">Телефон доверяет</string>
+    <string name="http_not_trusted">Не доверенный</string>
+    <string name="http_name_mismatch">Выдан не для этого хоста</string>
+    <string name="http_expired">Истёк</string>
+    <string name="http_expiring">Скоро истекает</string>
+    <string name="http_server">Сервер</string>
+    <string name="http_cert_failed">Не удалось прочитать сертификат</string>
 </resources>

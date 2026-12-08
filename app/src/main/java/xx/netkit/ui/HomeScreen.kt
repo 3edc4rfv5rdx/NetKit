@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.Devices
 import androidx.compose.material.icons.outlined.Dns
+import androidx.compose.material.icons.outlined.Https
 import androidx.compose.material.icons.outlined.NetworkPing
 import androidx.compose.material.icons.outlined.PowerSettingsNew
 import androidx.compose.material.icons.outlined.Route
@@ -277,6 +278,7 @@ private fun Screen.icon(): ImageVector = when (this) {
     Screen.WOL -> Icons.Outlined.PowerSettingsNew
     Screen.PORTS -> Icons.Outlined.SettingsEthernet
     Screen.DNS -> Icons.Outlined.Dns
+    Screen.HTTP -> Icons.Outlined.Https
     Screen.IP_CALC -> Icons.Outlined.Calculate
     Screen.HOME, Screen.SETTINGS -> error("$this is not a tool")
 }

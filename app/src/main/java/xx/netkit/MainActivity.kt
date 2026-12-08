@@ -50,6 +50,7 @@ import dev.updater.Updater
 import dev.updater.UpdaterConfig
 import xx.netkit.ui.DnsScreen
 import xx.netkit.ui.HomeScreen
+import xx.netkit.ui.HttpScreen
 import xx.netkit.ui.IpCalcScreen
 import xx.netkit.ui.MtrScreen
 import xx.netkit.ui.PingScreen
@@ -192,6 +193,7 @@ private fun MainScreen(connection: ConnectionViewModel, onAbout: () -> Unit, onC
                 Screen.PORTS -> PortScanScreen(viewModel(), initial = handoffHost ?: initialHost())
                 Screen.WIFI -> WifiScreen(viewModel())
                 Screen.WOL -> WolScreen(viewModel())
+                Screen.HTTP -> HttpScreen(viewModel(), initial = handoffHost ?: initialHost())
                 Screen.LAN -> LanScreen(viewModel(), onOpenTool = { tool, host ->
                     handoffHost = host
                     returnTo = Screen.LAN

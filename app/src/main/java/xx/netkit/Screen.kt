@@ -16,6 +16,7 @@ enum class Screen(val titleRes: Int, val isTool: Boolean = true) {
     WOL(R.string.tool_wol),
     PORTS(R.string.tool_ports),
     DNS(R.string.tool_dns),
+    HTTP(R.string.tool_http),
     IP_CALC(R.string.tool_ip_calc),
     ;
 

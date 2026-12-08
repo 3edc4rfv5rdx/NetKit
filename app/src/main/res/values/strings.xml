@@ -158,4 +158,23 @@
     <string name="whois_organization">Organization</string>
     <string name="whois_country">Country</string>
     <string name="whois_not_found">Not registered</string>
+    <string name="tool_http" translatable="false">HTTP/SSL</string>
+    <string name="http_bad_url">Not a web address</string>
+    <string name="http_loop">Redirect loop</string>
+    <string name="http_too_many">Too many redirects</string>
+    <string name="http_certificate">Certificate</string>
+    <string name="http_subject">Issued to</string>
+    <string name="http_names">Names</string>
+    <string name="http_issuer">Issued by</string>
+    <string name="http_valid_from">Valid from</string>
+    <string name="http_valid_until">Valid until</string>
+    <string name="http_protocol">Protocol</string>
+    <string name="http_cipher">Cipher</string>
+    <string name="http_trusted">Trusted by this phone</string>
+    <string name="http_not_trusted">Not trusted</string>
+    <string name="http_name_mismatch">Not issued for this host</string>
+    <string name="http_expired">Expired</string>
+    <string name="http_expiring">Expires soon</string>
+    <string name="http_server">Server</string>
+    <string name="http_cert_failed">Could not read the certificate</string>
 </resources>

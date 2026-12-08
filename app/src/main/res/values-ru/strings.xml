@@ -14,7 +14,6 @@
     <string name="theme_light">Светлая</string>
     <string name="theme_dark">Тёмная</string>
     <string name="language_system">Системный</string>
-    <string name="coming_soon">Пока не готово</string>
     <string name="tool_ping">Пинг</string>
     <string name="tool_wifi">Анализатор Wi‑Fi</string>
     <string name="tool_lan">Сканер сети</string>
@@ -125,4 +124,11 @@
     <string name="ports_list_invalid">Это не список портов</string>
     <string name="ports_open">Открыты</string>
     <string name="ports_closed">Закрыты</string>
+    <string name="dns_network">Сеть</string>
+    <string name="dns_unanswered">Нет ответа для</string>
+    <string name="dns_no_records">Записей нет</string>
+    <string name="dns_bad_name">Это не домен и не адрес</string>
+    <string name="dns_no_such_domain">Такого домена нет</string>
+    <string name="dns_server_error">Ошибка сервера</string>
+    <string name="dns_timeout">DNS-сервер не ответил</string>
 </resources>

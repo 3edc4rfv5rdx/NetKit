@@ -3,6 +3,7 @@
 > N=new feature, E=error fix, F=fine-tune, R=refactor, I=infrastructure
 
 ## Unreleased
+- N: DNS lookup: every record type of a domain or the PTR of an address, from the network's resolver, 1.1.1.1 or 8.8.8.8.
 - F: Leaving ping, traceroute, MTR or the port scanner clears its results; the LAN scanner keeps its list.
 - N: Port scanner: common ports, 1–1024, all or a typed list, with open ports named by service; the LAN scanner hands a device to it.
 - F: LAN scanner: device icons in a colour per kind; Android shown as the robot.

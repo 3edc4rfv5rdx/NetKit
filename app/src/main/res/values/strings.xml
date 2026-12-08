@@ -15,7 +15,6 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="language_system">System</string>
-    <string name="coming_soon">Not ready yet</string>
     <string name="tool_ping">Ping</string>
     <string name="tool_wifi">Wi‑Fi analyzer</string>
     <string name="tool_lan">LAN scanner</string>
@@ -133,4 +132,11 @@
     <string name="ports_list_invalid">Not a list of ports</string>
     <string name="ports_open">Open</string>
     <string name="ports_closed">Closed</string>
+    <string name="dns_network">Network</string>
+    <string name="dns_unanswered">No reply for</string>
+    <string name="dns_no_records">No records</string>
+    <string name="dns_bad_name">Not a domain name or address</string>
+    <string name="dns_no_such_domain">No such domain</string>
+    <string name="dns_server_error">Server error</string>
+    <string name="dns_timeout">No reply from the DNS server</string>
 </resources>

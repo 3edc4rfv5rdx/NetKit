@@ -1,8 +1,8 @@
 package xx.netkit
 
 /**
- * The LAN scanner's model and the two small UDP protocols it asks for names
- * with, free of Android and sockets so the JVM tests cover them.
+ * The LAN scanner's model and NetBIOS, one of the protocols it asks for names
+ * with (mDNS is in Dns.kt), free of Android and sockets so the JVM tests cover them.
  */
 
 /** The longest prefix the scanner takes whole; a wider subnet is cut to the /24 around the phone. */
@@ -84,99 +84,6 @@ fun lanNames(mdns: String?, netbios: String?, dns: String?): List<String> =
 /** [devices] with [device] in its place by address, replacing an earlier entry for the same one. */
 fun withDevice(devices: List<LanDevice>, device: LanDevice): List<LanDevice> =
     (devices.filterNot { it.value == device.value } + device).sortedBy { it.value }
-
-// ---------- DNS wire format, for mDNS ----------
-
-/** "192.168.1.5" → "5.1.168.192.in-addr.arpa", the name a reverse lookup asks for. */
-fun reverseArpaName(address: String): String = address.split('.').reversed().joinToString(".") + ".in-addr.arpa"
-
-/**
- * A one-question DNS query for the PTR record of [name], as a legacy unicast
- * mDNS query: sent straight to a host's port 5353, it is answered to the sender.
- */
-fun dnsPtrQuery(id: Int, name: String): ByteArray {
-    val out = java.io.ByteArrayOutputStream()
-    fun u16(v: Int) { out.write(v shr 8 and 0xFF); out.write(v and 0xFF) }
-    u16(id); u16(0); u16(1); u16(0); u16(0); u16(0)
-    for (label in name.split('.')) {
-        val bytes = label.toByteArray(Charsets.UTF_8)
-        out.write(bytes.size); out.write(bytes)
-    }
-    out.write(0)
-    u16(12) // PTR
-    u16(1) // IN
-    return out.toByteArray()
-}
-
-/** The first PTR answer in a DNS [reply] to query [id], or null when there is none or it does not parse. */
-fun dnsPtrAnswer(reply: ByteArray, length: Int = reply.size, id: Int? = null): String? = try {
-    val r = DnsReader(reply, length)
-    if (id != null && r.u16(0) != id) null else {
-        val questions = r.u16(4)
-        val answers = r.u16(6)
-        var at = 12
-        repeat(questions) { at = r.skipName(at) + 4 }
-        var found: String? = null
-        for (i in 0 until answers) {
-            at = r.skipName(at)
-            val type = r.u16(at)
-            val rdLength = r.u16(at + 8)
-            val rdata = at + 10
-            if (type == 12) {
-                found = r.readName(rdata)
-                break
-            }
-            at = rdata + rdLength
-        }
-        found
-    }
-} catch (_: IndexOutOfBoundsException) {
-    null
-}
-
-private class DnsReader(val data: ByteArray, val length: Int) {
-    fun u8(at: Int): Int {
-        if (at >= length) throw IndexOutOfBoundsException(at)
-        return data[at].toInt() and 0xFF
-    }
-
-    fun u16(at: Int) = (u8(at) shl 8) or u8(at + 1)
-
-    /** Where the name starting at [at] ends: past its last label, or past the pointer it ends in. */
-    fun skipName(at: Int): Int {
-        var i = at
-        while (true) {
-            val len = u8(i)
-            when {
-                len == 0 -> return i + 1
-                len and 0xC0 == 0xC0 -> return i + 2
-                else -> i += 1 + len
-            }
-        }
-    }
-
-    /** The name at [at], following compression pointers, at most a few dozen jumps. */
-    fun readName(at: Int): String {
-        val labels = mutableListOf<String>()
-        var i = at
-        var jumps = 0
-        while (true) {
-            val len = u8(i)
-            when {
-                len == 0 -> return labels.joinToString(".")
-                len and 0xC0 == 0xC0 -> {
-                    if (++jumps > 32) throw IndexOutOfBoundsException("pointer loop")
-                    i = ((len and 0x3F) shl 8) or u8(i + 1)
-                }
-                else -> {
-                    if (i + 1 + len > length) throw IndexOutOfBoundsException(i)
-                    labels += String(data, i + 1, len, Charsets.UTF_8)
-                    i += 1 + len
-                }
-            }
-        }
-    }
-}
 
 // ---------- NetBIOS node status ----------
 

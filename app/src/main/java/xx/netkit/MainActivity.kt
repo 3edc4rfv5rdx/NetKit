@@ -48,7 +48,7 @@ import dev.about.AboutConfig
 import dev.updater.AboutUpdater
 import dev.updater.Updater
 import dev.updater.UpdaterConfig
-import xx.netkit.ui.ComingSoonScreen
+import xx.netkit.ui.DnsScreen
 import xx.netkit.ui.HomeScreen
 import xx.netkit.ui.IpCalcScreen
 import xx.netkit.ui.MtrScreen
@@ -195,7 +195,7 @@ private fun MainScreen(connection: ConnectionViewModel, onAbout: () -> Unit, onC
                     returnTo = Screen.LAN
                     screen = tool
                 })
-                else -> ComingSoonScreen()
+                Screen.DNS -> DnsScreen(viewModel(), initial = handoffHost ?: initialHost())
             }
         }
     }

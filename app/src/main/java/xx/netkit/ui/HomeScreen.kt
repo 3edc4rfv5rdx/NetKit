@@ -278,16 +278,3 @@ private fun Screen.icon(): ImageVector = when (this) {
     Screen.IP_CALC -> Icons.Outlined.Calculate
     Screen.HOME, Screen.SETTINGS -> error("$this is not a tool")
 }
-
-/** Stands in for a tool until it is built. */
-@Composable
-fun ComingSoonScreen(modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
-        Text(
-            stringResource(R.string.coming_soon),
-            style = MaterialTheme.typography.bodyLarge,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
-}

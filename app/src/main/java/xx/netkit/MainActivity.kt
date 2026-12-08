@@ -197,7 +197,7 @@ private fun MainScreen(connection: ConnectionViewModel, onAbout: () -> Unit, onC
                     returnTo = Screen.LAN
                     screen = tool
                 })
-                Screen.DNS -> DnsScreen(viewModel(), initial = handoffHost ?: initialHost())
+                Screen.DNS -> DnsScreen(viewModel(), viewModel(), initial = handoffHost ?: initialHost())
             }
         }
     }

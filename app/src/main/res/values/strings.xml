@@ -19,7 +19,7 @@
     <string name="tool_wifi">Wi‑Fi analyzer</string>
     <string name="tool_lan">LAN scanner</string>
     <string name="tool_ports">Port scanner</string>
-    <string name="tool_dns">DNS lookup</string>
+    <string name="tool_dns">DNS/Whois</string>
     <string name="tool_ip_calc">IP calculator</string>
     <string name="tool_mtr" translatable="false">MTR</string>
     <string name="tool_traceroute">Traceroute</string>
@@ -147,4 +147,15 @@
     <string name="wol_sent">Sent to</string>
     <string name="wol_not_local">Connect to Wi‑Fi or Ethernet to wake a device</string>
     <string name="wol_forget">Delete</string>
+    <string name="whois_registrar">Registrar</string>
+    <string name="whois_created">Created</string>
+    <string name="whois_updated">Updated</string>
+    <string name="whois_expires">Expires</string>
+    <string name="whois_status">Status</string>
+    <string name="whois_name_servers">Name servers</string>
+    <string name="whois_network">Network</string>
+    <string name="whois_net_name">Net name</string>
+    <string name="whois_organization">Organization</string>
+    <string name="whois_country">Country</string>
+    <string name="whois_not_found">Not registered</string>
 </resources>

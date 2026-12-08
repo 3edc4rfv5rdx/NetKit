@@ -18,7 +18,7 @@
     <string name="tool_wifi">Анализатор Wi‑Fi</string>
     <string name="tool_lan">Сканер сети</string>
     <string name="tool_ports">Сканер портов</string>
-    <string name="tool_dns">DNS-запрос</string>
+    <string name="tool_dns">DNS/Whois</string>
     <string name="tool_ip_calc">IP-калькулятор</string>
     <string name="tool_traceroute">Трассировка</string>
     <string name="refresh">Обновить</string>
@@ -138,4 +138,15 @@
     <string name="wol_sent">Отправлено</string>
     <string name="wol_not_local">Подключитесь к Wi‑Fi или Ethernet, чтобы разбудить устройство</string>
     <string name="wol_forget">Удалить</string>
+    <string name="whois_registrar">Регистратор</string>
+    <string name="whois_created">Создан</string>
+    <string name="whois_updated">Изменён</string>
+    <string name="whois_expires">Истекает</string>
+    <string name="whois_status">Статус</string>
+    <string name="whois_name_servers">Серверы имён</string>
+    <string name="whois_network">Сеть</string>
+    <string name="whois_net_name">Имя сети</string>
+    <string name="whois_organization">Организация</string>
+    <string name="whois_country">Страна</string>
+    <string name="whois_not_found">Не зарегистрирован</string>
 </resources>

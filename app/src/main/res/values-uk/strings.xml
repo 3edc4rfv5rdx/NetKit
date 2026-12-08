@@ -131,4 +131,11 @@
     <string name="dns_no_such_domain">Такого домену немає</string>
     <string name="dns_server_error">Помилка сервера</string>
     <string name="dns_timeout">DNS-сервер не відповів</string>
+    <string name="wol_name">Ім\'я</string>
+    <string name="wol_mac">MAC-адреса</string>
+    <string name="wol_bad_mac">Це не MAC-адреса</string>
+    <string name="wol_wake">Розбудити</string>
+    <string name="wol_sent">Надіслано</string>
+    <string name="wol_not_local">Підключіться до Wi‑Fi або Ethernet, щоб розбудити пристрій</string>
+    <string name="wol_forget">Видалити</string>
 </resources>

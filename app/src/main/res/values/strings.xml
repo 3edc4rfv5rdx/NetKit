@@ -139,4 +139,12 @@
     <string name="dns_no_such_domain">No such domain</string>
     <string name="dns_server_error">Server error</string>
     <string name="dns_timeout">No reply from the DNS server</string>
+    <string name="tool_wol" translatable="false">Wake-on-LAN</string>
+    <string name="wol_name">Name</string>
+    <string name="wol_mac">MAC address</string>
+    <string name="wol_bad_mac">Not a MAC address</string>
+    <string name="wol_wake">Wake</string>
+    <string name="wol_sent">Sent to</string>
+    <string name="wol_not_local">Connect to Wi‑Fi or Ethernet to wake a device</string>
+    <string name="wol_forget">Delete</string>
 </resources>

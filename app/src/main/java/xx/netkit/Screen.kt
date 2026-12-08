@@ -13,6 +13,7 @@ enum class Screen(val titleRes: Int, val isTool: Boolean = true) {
     MTR(R.string.tool_mtr),
     WIFI(R.string.tool_wifi),
     LAN(R.string.tool_lan),
+    WOL(R.string.tool_wol),
     PORTS(R.string.tool_ports),
     DNS(R.string.tool_dns),
     IP_CALC(R.string.tool_ip_calc),

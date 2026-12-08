@@ -31,6 +31,7 @@ object AppSettings {
     private const val KEY_LANGUAGE = "language"
     private const val KEY_HOST_HISTORY = "host_history"
     private const val KEY_RESOLVE_NAMES = "resolve_names"
+    private const val KEY_WOL_DEVICES = "wol_devices"
     /** One key per band: the band's name follows. */
     private const val KEY_GRAPH_ZOOM = "graph_zoom_"
 
@@ -61,6 +62,10 @@ object AppSettings {
     private val _resolveNames = MutableStateFlow(true)
     val resolveNames: StateFlow<Boolean> = _resolveNames.asStateFlow()
 
+    /** The machines Wake-on-LAN has sent to, the latest first. */
+    private val _wolDevices = MutableStateFlow<List<WolDevice>>(emptyList())
+    val wolDevices: StateFlow<List<WolDevice>> = _wolDevices.asStateFlow()
+
     fun load(context: Context) {
         val prefs = prefs(context)
         _themeMode.value = enumOr(prefs.getString(KEY_THEME, null), ThemeMode.SYSTEM)
@@ -70,6 +75,20 @@ object AppSettings {
             ?.filter { it.isNotBlank() }
             .orEmpty()
         _resolveNames.value = prefs.getBoolean(KEY_RESOLVE_NAMES, true)
+        _wolDevices.value = decodeWolDevices(prefs.getString(KEY_WOL_DEVICES, null))
+    }
+
+    fun rememberWolDevice(context: Context, device: WolDevice) {
+        saveWolDevices(context, withWolDevice(_wolDevices.value, device))
+    }
+
+    fun forgetWolDevice(context: Context, device: WolDevice) {
+        saveWolDevices(context, _wolDevices.value.filterNot { it.mac == device.mac })
+    }
+
+    private fun saveWolDevices(context: Context, devices: List<WolDevice>) {
+        _wolDevices.value = devices
+        prefs(context).edit { putString(KEY_WOL_DEVICES, encodeWolDevices(devices)) }
     }
 
     fun setResolveNames(context: Context, resolve: Boolean) {

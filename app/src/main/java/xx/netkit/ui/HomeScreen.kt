@@ -32,6 +32,7 @@ import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.Devices
 import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.NetworkPing
+import androidx.compose.material.icons.outlined.PowerSettingsNew
 import androidx.compose.material.icons.outlined.Route
 import androidx.compose.material.icons.outlined.SettingsEthernet
 import androidx.compose.material.icons.outlined.Timeline
@@ -273,6 +274,7 @@ private fun Screen.icon(): ImageVector = when (this) {
     Screen.MTR -> Icons.Outlined.Timeline
     Screen.WIFI -> Icons.Outlined.Wifi
     Screen.LAN -> Icons.Outlined.Devices
+    Screen.WOL -> Icons.Outlined.PowerSettingsNew
     Screen.PORTS -> Icons.Outlined.SettingsEthernet
     Screen.DNS -> Icons.Outlined.Dns
     Screen.IP_CALC -> Icons.Outlined.Calculate

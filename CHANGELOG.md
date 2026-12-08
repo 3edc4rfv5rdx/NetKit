@@ -3,6 +3,7 @@
 > N=new feature, E=error fix, F=fine-tune, R=refactor, I=infrastructure
 
 ## Unreleased
+- N: Wake-on-LAN: a magic packet to a MAC on the local network; machines sent to are kept for a tap.
 - F: LAN scanner: a device can be handed to DNS lookup for its name.
 - I: The full build prints the time it finished.
 - F: Text fields: the X leaves the cursor in the field, and a tool opens with the cursor in its field, keyboard down.

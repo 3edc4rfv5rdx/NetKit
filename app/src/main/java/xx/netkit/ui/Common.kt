@@ -34,6 +34,20 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -149,10 +163,80 @@ fun NetKitTheme(themeMode: ThemeMode, accentIndex: Int, content: @Composable () 
 
 /** The X at the end of a text field that empties it. */
 @Composable
-fun ClearButton(onClear: () -> Unit) {
+private fun ClearButton(onClear: () -> Unit) {
     IconButton(onClick = onClear) {
         Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.clear))
     }
+}
+
+/**
+ * Every text field of the app: one line in large type, with the X that empties
+ * it and leaves the cursor in it. [focusOnOpen] puts the cursor in when the
+ * screen opens, at the end of what is there, without bringing up the
+ * keyboard. [trailing] goes after the X.
+ */
+@Composable
+fun TextInput(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    focusOnOpen: Boolean = false,
+    isError: Boolean = false,
+    supportingText: String? = null,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    onCleared: () -> Unit = {},
+    trailing: @Composable () -> Unit = {},
+) {
+    val focus = remember { FocusRequester() }
+    // The field keeps its own cursor; a value set from outside (cleared, picked
+    // from a list) shows with the cursor at its end.
+    var field by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
+    val shown = if (field.text == value) field else TextFieldValue(value, TextRange(value.length))
+    // Once per screen: a list scrolled away from the field and back, or the phone
+    // turned, brings it back without taking the focus again.
+    var focusedOnce by rememberSaveable { mutableStateOf(false) }
+    val keyboard = LocalSoftwareKeyboardController.current
+    if (focusOnOpen && !focusedOnce) {
+        // Here and not on the screen: the field is on screen by the time it runs.
+        LaunchedEffect(Unit) {
+            focusedOnce = true
+            focus.requestFocus()
+            // The cursor only: the keyboard comes up when the field is tapped. Both
+            // requests go out together on the next frame, and the later one wins.
+            keyboard?.hide()
+        }
+    }
+    OutlinedTextField(
+        value = shown,
+        onValueChange = {
+            field = it
+            if (it.text != value) onValueChange(it.text)
+        },
+        modifier = modifier.focusRequester(focus),
+        enabled = enabled,
+        singleLine = true,
+        textStyle = MaterialTheme.typography.bodyLarge,
+        label = { Text(label) },
+        trailingIcon = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (value.isNotEmpty() && enabled) {
+                    ClearButton {
+                        onValueChange("")
+                        onCleared()
+                        focus.requestFocus()
+                    }
+                }
+                trailing()
+            }
+        },
+        keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions,
+        supportingText = supportingText?.let { text -> @Composable { Text(text) } },
+        isError = isError,
+    )
 }
 
 // ---------- Choices ----------

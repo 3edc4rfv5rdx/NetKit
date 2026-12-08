@@ -8,7 +8,6 @@ import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
@@ -58,6 +57,7 @@ fun HostField(
     enabled: Boolean = true,
     isError: Boolean = false,
     supportingText: String? = null,
+    focusOnOpen: Boolean = false,
 ) {
     val history by AppSettings.hostHistory.collectAsState()
     var expanded by remember { mutableStateOf(false) }
@@ -73,36 +73,19 @@ fun HostField(
         },
         modifier = modifier,
     ) {
-        OutlinedTextField(
+        TextInput(
             value = value,
             onValueChange = {
                 onValueChange(it)
                 expanded = true
                 showAll = false
             },
+            label = stringResource(R.string.host),
             modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable, enabled),
             enabled = enabled,
-            singleLine = true,
-            textStyle = MaterialTheme.typography.bodyLarge,
-            label = { Text(stringResource(R.string.host)) },
-            trailingIcon = {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (value.isNotEmpty() && enabled) {
-                        ClearButton {
-                            onValueChange("")
-                            expanded = false
-                        }
-                    }
-                    if (history.isNotEmpty()) {
-                        ExposedDropdownMenuDefaults.TrailingIcon(
-                            expanded = expanded && suggestions.isNotEmpty(),
-                            modifier = Modifier
-                                .menuAnchor(ExposedDropdownMenuAnchorType.SecondaryEditable, enabled)
-                                .padding(end = 12.dp),
-                        )
-                    }
-                }
-            },
+            focusOnOpen = focusOnOpen,
+            isError = isError,
+            supportingText = supportingText,
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Uri,
                 imeAction = ImeAction.Go,
@@ -112,9 +95,17 @@ fun HostField(
                 expanded = false
                 if (value.isNotBlank()) onGo()
             }),
-            supportingText = supportingText?.let { text -> @Composable { Text(text) } },
-            isError = isError,
-        )
+            onCleared = { expanded = false },
+        ) {
+            if (history.isNotEmpty()) {
+                ExposedDropdownMenuDefaults.TrailingIcon(
+                    expanded = expanded && suggestions.isNotEmpty(),
+                    modifier = Modifier
+                        .menuAnchor(ExposedDropdownMenuAnchorType.SecondaryEditable, enabled)
+                        .padding(end = 12.dp),
+                )
+            }
+        }
         ExposedDropdownMenu(
             expanded = expanded && suggestions.isNotEmpty(),
             onDismissRequest = { expanded = false },
@@ -169,6 +160,7 @@ fun HostRow(
             enabled = !running,
             isError = isError,
             supportingText = note,
+            focusOnOpen = true,
         )
         RunButton(
             running = running,

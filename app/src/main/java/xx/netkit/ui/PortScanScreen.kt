@@ -15,7 +15,6 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -84,30 +83,21 @@ fun PortScanScreen(scan: PortScanViewModel, initial: String = initialHost(), mod
         if (set == PortSet.CUSTOM) {
             item(key = "custom") {
                 val invalid = custom.isNotBlank() && customPorts == null
-                OutlinedTextField(
+                TextInput(
                     value = custom,
                     onValueChange = { custom = it },
+                    label = stringResource(R.string.ports_list),
                     modifier = Modifier.fillMaxWidth(),
                     enabled = !state.running,
-                    singleLine = true,
-                    textStyle = MaterialTheme.typography.bodyLarge,
-                    label = { Text(stringResource(R.string.ports_list)) },
-                    trailingIcon = if (custom.isNotEmpty() && !state.running) {
-                        { ClearButton { custom = "" } }
-                    } else {
-                        null
-                    },
+                    // Picking Custom brings the field up; the cursor goes straight into it.
+                    focusOnOpen = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done, autoCorrectEnabled = false),
-                    supportingText = {
-                        Text(
-                            if (invalid) {
-                                stringResource(R.string.ports_list_invalid)
-                            } else {
-                                "${stringResource(R.string.calc_hint)} $PORT_LIST_EXAMPLE"
-                            },
-                        )
-                    },
                     isError = invalid,
+                    supportingText = if (invalid) {
+                        stringResource(R.string.ports_list_invalid)
+                    } else {
+                        "${stringResource(R.string.calc_hint)} $PORT_LIST_EXAMPLE"
+                    },
                 )
             }
         }

@@ -20,7 +20,6 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -79,24 +78,19 @@ fun IpCalcScreen(initial: String?, modifier: Modifier = Modifier) {
     ) {
         item(key = "input") {
             val error = (input as? IpCalcInput.Bad)?.error
-            OutlinedTextField(
+            TextInput(
                 value = text,
                 onValueChange = { text = it },
+                label = stringResource(R.string.calc_input),
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                label = { Text(stringResource(R.string.calc_input)) },
+                focusOnOpen = true,
                 // Uri: digits, dots and the slash on one keyboard.
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false),
                 isError = error != null,
-                trailingIcon = { if (text.isNotEmpty()) ClearButton { text = "" } },
-                supportingText = {
-                    Text(
-                        when (error) {
-                            IpCalcError.ADDRESS -> stringResource(R.string.calc_error_address)
-                            IpCalcError.MASK -> stringResource(R.string.calc_error_mask)
-                            null -> "${stringResource(R.string.calc_hint)}: $INPUT_EXAMPLES"
-                        },
-                    )
+                supportingText = when (error) {
+                    IpCalcError.ADDRESS -> stringResource(R.string.calc_error_address)
+                    IpCalcError.MASK -> stringResource(R.string.calc_error_mask)
+                    null -> "${stringResource(R.string.calc_hint)}: $INPUT_EXAMPLES"
                 },
             )
         }

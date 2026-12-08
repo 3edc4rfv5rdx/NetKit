@@ -53,7 +53,7 @@ import xx.netkit.Screen
 import xx.netkit.formatRtt
 
 /** The tools a found device can be handed to, by tap. */
-private val HANDOFF_TOOLS = listOf(Screen.PING, Screen.TRACEROUTE, Screen.MTR, Screen.PORTS)
+private val HANDOFF_TOOLS = listOf(Screen.PING, Screen.TRACEROUTE, Screen.MTR, Screen.PORTS, Screen.DNS)
 
 @Composable
 fun LanScreen(lan: LanViewModel, onOpenTool: (Screen, String) -> Unit, modifier: Modifier = Modifier) {
